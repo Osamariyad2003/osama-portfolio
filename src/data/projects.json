@@ -69,7 +69,7 @@
   {
     "slug": "mizan",
     "name": "Mizan — ميزان",
-    "tagline": "Arabic-first legal RAG system — hybrid dense + BM25 retrieval, article-level chunking, and cited LLM generation.",
+    "tagline": "Arabic-first legal RAG platform — hybrid retrieval, article-level citations, and case analysis across Jordanian statutes and international treaties.",
     "featured": true,
     "stack": [
       "Python 3.12",
@@ -79,26 +79,37 @@
       "BM25",
       "Cross-Encoder",
       "Gemini 3.8 / Claude",
-      "RRF & MMR"
+      "RRF & MMR",
+      "Next.js 15",
+      "TypeScript",
+      "Tailwind CSS v4"
     ],
     "github": "https://github.com/Osamariyad2003/Mizan",
     "demo": null,
-    "overview": "Mizan (ميزان, \"balance/scale\") is an Arabic-first legal Retrieval-Augmented Generation (RAG) system engineered for high-precision retrieval over legal legislation and statutes. Built with a local-first philosophy, indexing, text extraction, sparse and dense vector search, and cross-encoder reranking run 100% on-device with zero external API calls or network dependencies — hosted LLMs (Google Gemini 3.8 Flash or Anthropic Claude Opus) are invoked solely for cited answer generation. It was benchmarked against official Jordanian legal statutes (including the Constitution, Civil Code, and Penal Code), delivering 94% Recall@5 and an MRR of 0.86 across 49 legal test queries.",
-    "problem": "Standard RAG frameworks perform poorly on Arabic legal corpora: generic token-window chunking breaks up legal articles and dissociates article numbers from their provisions; Arabic OCR and legal-database PDF exports suffer from reversed word orders, glued-together glyphs, and font encoding bugs; and pure dense embeddings struggle with specific article identifiers, numbers, and legal phrasing. Legal professionals cannot tolerate hallucinated answers or uncited claims — citations must resolve to exact physical articles, pages, and character offsets.",
-    "architecture": "A hybrid multi-stage retrieval pipeline: incoming legislation (PDF, Word, Markdown, plain text) undergoes Arabic-aware layout extraction and PDF text repair before being parsed by an article-aware chunker that detects legal headings and binds provisions into discrete, labeled units (e.g., 'Penal Code 1960 — Article 170 — Bribery'). Chunks are indexed into a local dense vector store using BAAI/bge-m3 embeddings and a customized BM25 index with Arabic normalization (hamza folding, diacritic removal, and prefix stripping that preserves legal roots and negation tokens like 'لا'). Queries retrieve candidates via dense cosine similarity and lexical BM25, fused via Reciprocal Rank Fusion (RRF), deduplicated using Maximal Marginal Relevance (MMR), and rescored with an INT8-quantized cross-encoder (bge-reranker-v2-m3). The top passages are injected into Gemini 3.8 Flash or Claude with prompt caching, yielding streaming answers with structured, offset-verified [n] citations. A FastAPI server exposes the pipeline with Server-Sent Events (SSE) and an offline-ready RTL web tester.",
+    "overview": "Mizan (ميزان, \"balance/scale\") is an Arabic-first legal Retrieval-Augmented Generation platform covering Jordanian national legislation and international law. It spans three workflows: ask a legal question and get a cited answer, browse 18 thematic sections and a laws library, or hand it a case narrative and have it split the story into separate legal issues and analyse each one. Built local-first — extraction, chunking, embedding, BM25 search and cross-encoder reranking all run on-device with no API key and no network; a hosted model (Gemini 3.8 Flash or Claude Opus 5) is called only to write the final cited answer. A FastAPI backend serves the pipeline over SSE to a Next.js 15 App Router frontend with full RTL support.",
+    "problem": "Generic RAG fails on Arabic legal corpora on every axis: token-window chunking severs articles from their numbers, legal-database PDF exports arrive with reversed word order, glued glyphs and font corruption, and dense embeddings alone miss exact article identifiers and legal phrasing. There is a second, harder problem behind the first: someone with an actual legal problem does not have a legal question, they have a story. \"I worked two years, was dismissed without notice, and am owed two months\" is three distinct issues answered by three different articles, and one retrieval over the whole paragraph averages them into a vector that finds none of them. And in law, a fluent guess is worse than no answer, because it is indistinguishable from a real one.",
+    "architecture": "Documents (PDF, Word, Markdown, text, HTML, CSV) pass through Arabic-aware layout extraction and PDF defect repair, then an article-aware chunker that detects headings in Arabic (المادة) and international styles (Article 1, Art. 5 bis, Section 12, § 4) and emits one labelled chunk per article. Chunks are indexed into a local float32 vector store using BAAI/bge-m3 alongside a BM25 index with Arabic normalisation. Queries run dense cosine and lexical BM25 in parallel, fuse by Reciprocal Rank Fusion, deduplicate via MMR, and are rescored by an INT8-quantised bge-reranker-v2-m3 cross-encoder before filling a 4,000-token context budget. Case analysis adds a three-stage pipeline — intake turns a narrative into structured facts and issues phrased in the corpus's own vocabulary, each issue is retrieved and analysed against the statutes governing its domain, and the results are assembled into one position that also names missing facts and laws absent from the index. FastAPI exposes /search, /ask, /ask/stream, /case, /case/stream, /chunks, /sources and /stats, streaming over SSE to a Next.js 15 + TypeScript + Tailwind v4 frontend.",
     "features": [
-      "Article-level legal chunking with sequence-aware heading detection that isolates articles without splitting cross-references",
-      "Automated Arabic PDF defect repair resolving glued words, reversed word-order layout exports, and font glyph anomalies",
-      "Custom legal Arabic text normalizer (folds hamza/madda, strips diacritics/tatweel, converts digits, and preserves legal root words and negation particles)",
-      "Hybrid retrieval combining multilingual dense embeddings (bge-m3) and lexical BM25 fused via Reciprocal Rank Fusion (RRF)",
-      "Maximal Marginal Relevance (MMR) deduplication to eliminate near-duplicate chunk hits across overlapping boundaries",
-      "Local INT8-quantized cross-encoder reranker (bge-reranker-v2-m3) running 5x faster on CPU with zero accuracy drop",
-      "Offset-tracked structural citations linking answers to exact character positions, source filenames, and physical page numbers",
-      "Strict refusal guardrails instructing the LLM to decline answering rather than hallucinate when context is insufficient",
-      "Pluggable model support for Google Gemini (Flash 3.8 / Vertex AI) and Anthropic Claude with prefix prompt caching",
-      "Local-first design: zero network or API keys required for indexing, embedding, searching, and reranking",
-      "Built-in FastAPI server with Server-Sent Events (SSE) streaming and a zero-dependency RTL web interface",
-      "Comprehensive evaluation suite with 49 legal test queries, measuring hit rate, MRR, context token efficiency, and hyperparameter sweeps"
+      "Case analysis that decomposes a narrative into separate legal issues, retrieves per issue, and reports missing facts and corpus gaps instead of guessing",
+      "Cited answers with interactive [n] citation badges that scroll to and highlight the source article",
+      "Evidence cards showing each candidate's law, article, page, and semantic / keyword / rerank score breakdown",
+      "18 thematic legal sections (13 Jordanian, 5 international) plus a browsable laws library",
+      "Article-level chunking with sequence-aware heading detection, verified against real article counts (131 Constitution, 1,449 Civil Code)",
+      "Multilingual heading detection covering Arabic المادة and international Article / Art. bis / Section / Rule / § forms, with Preamble blocks labelled",
+      "International corpus — UN Charter, UDHR, ICCPR, CISG, VCLT, Rome Statute, UNCLOS and more — with sidecar manifests carrying jurisdiction, instrument type, language and binding status",
+      "Filtering by jurisdiction, instrument type and language, with prompts that distinguish binding treaties from declarations and national statutes",
+      "Cross-lingual BM25 query expansion mapping treaty acronyms (VCLT, CISG, ICCPR, UNCLOS) and Arabic ↔ English legal terms",
+      "Automated Arabic PDF defect repair for glued words, reversed word-order exports and font glyph corruption",
+      "Custom legal Arabic normaliser that folds hamza/madda and ta marbuta, strips diacritics and fused prefixes, and deliberately preserves root و and negations like لا",
+      "Hybrid dense + BM25 retrieval fused by Reciprocal Rank Fusion, deduplicated by MMR",
+      "Local INT8-quantised cross-encoder reranker: 5x faster on CPU at identical quality",
+      "Offset-tracked structural citations resolving to exact character positions, filenames and page numbers",
+      "Strict refusal guardrails — thin retrieval is reported as having no basis in the indexed laws rather than answered from model memory",
+      "Direct search mode that queries the corpus with zero LLM tokens and no API key",
+      "Pluggable providers (Gemini 3.8 Flash / Vertex AI, Claude Opus 5) with prompt caching, switchable without re-indexing",
+      "Local-first: indexing, embedding, search and reranking need no network or API key; graceful degradation to BM25-only",
+      "LLM-as-judge evaluation scoring context relevance, groundedness and answer relevance, with an independent judge model option",
+      "Evaluation harness over 49 Jordanian and 11 international test questions, plus 250+ tests running in ~2s with no network or model weights"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/01_home.png",
@@ -112,8 +123,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/09_case_international_top.png",
       "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/10_case_international_results.png"
     ],
-    "challenges": "Extracting clean Arabic text from legacy legal database PDFs was a major obstacle: many exports dumped all article headings at the top of the page and bodies below, or reversed word order per line with raw PDF glyph codes. Reconstructing layout-mode extraction to tie headings back to their exact provisions, while repairing glued words and inverted characters, required writing custom regex heuristics and Unicode repair passes. Additionally, balancing dense embeddings with BM25 required Reciprocal Rank Fusion rather than raw score addition, since cosine distance and BM25 scores scale completely differently across multilingual vocabulary.",
-    "learned": "Chunking strategy and retrieval precision have a far higher impact on RAG quality than the generator model itself. Moving from naïve 1,200-token page windows to article-level chunking and local INT8 cross-encoder reranking boosted first-rank accuracy from 43% to 80% on the exact same legal test set — proving that domain-specific indexing and evaluation harnesses are what turn a generic RAG demo into a trustworthy production system."
+    "challenges": "Two problems dominated. Extracting usable Arabic text from legacy legal-database PDFs meant handling exports that dumped every article heading at the top of a page with the bodies below, reversed each line's word order, and substituted raw glyph codes for letters — rebuilt with layout-mode extraction that keeps headings above their own text while taking cleaner letters from plain extraction, plus a descrambling table and Unicode repair passes. The second was measurement: recall@5 rewards big chunks, so per-article chunking initially looked worse than page windows (65% vs 80%) until retrieval was compared at equal context rather than equal k, where it wins at every budget (84% vs 69% at 4,000 tokens). Fusing dense and lexical scores also had to move to rank-based RRF, since cosine similarity and BM25 are not on comparable scales.",
+    "learned": "Chunking and retrieval precision move answer quality far more than the generator does: moving from 1,200-token page windows to labelled article-level chunks and a local INT8 cross-encoder took first-rank accuracy from 43% to 80% on the same test set, without changing the model. Equally important was learning to measure the right thing — and to design refusal as a feature, so the system names the facts it is missing and the laws it does not hold rather than producing a confident paragraph about a statute it has never seen."
   },
   {
     "slug": "codebuster",
