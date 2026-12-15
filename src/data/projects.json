@@ -101,9 +101,16 @@
       "Comprehensive evaluation suite with 49 legal test queries, measuring hit rate, MRR, context token efficiency, and hyperparameter sweeps"
     ],
     "screenshots": [
-      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/01-legal-search-interface.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/02-statute-query-evidence.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/03-mobile-legal-query.png"
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/01_home.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/02_sections.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/03_section_health_search.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/04_section_international_search.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/05_laws_library.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/06_ask_answer.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/07_case_labour.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/08_case_family.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/09_case_international_top.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/10_case_international_results.png"
     ],
     "challenges": "Extracting clean Arabic text from legacy legal database PDFs was a major obstacle: many exports dumped all article headings at the top of the page and bodies below, or reversed word order per line with raw PDF glyph codes. Reconstructing layout-mode extraction to tie headings back to their exact provisions, while repairing glued words and inverted characters, required writing custom regex heuristics and Unicode repair passes. Additionally, balancing dense embeddings with BM25 required Reciprocal Rank Fusion rather than raw score addition, since cosine distance and BM25 scores scale completely differently across multilingual vocabulary.",
     "learned": "Chunking strategy and retrieval precision have a far higher impact on RAG quality than the generator model itself. Moving from naïve 1,200-token page windows to article-level chunking and local INT8 cross-encoder reranking boosted first-rank accuracy from 43% to 80% on the exact same legal test set — proving that domain-specific indexing and evaluation harnesses are what turn a generic RAG demo into a trustworthy production system."
