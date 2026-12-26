@@ -40,10 +40,11 @@
 
 .resume-page__heading {
   font-size: 12px;
+  font-weight: 400;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 28px;
+  margin: 0 0 28px;
 }
 
 .resume-page__list {

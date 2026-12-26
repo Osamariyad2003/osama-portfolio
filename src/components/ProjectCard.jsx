@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
+import { isSafeHttpUrl } from "../utils/url.js";
 import "./ProjectCard.css";
 
 function ProjectCard({ project }) {
-  const liveUrl = project.demo || project.video;
+  const githubUrl = isSafeHttpUrl(project.github) ? project.github : null;
+  const rawLiveUrl = project.demo || project.video;
+  const liveUrl = isSafeHttpUrl(rawLiveUrl) ? rawLiveUrl : null;
+  const stack = Array.isArray(project.stack) ? project.stack : [];
 
   return (
     <div className="project-card">
@@ -21,9 +25,9 @@ function ProjectCard({ project }) {
         </svg>
 
         <div className="project-card__links">
-          {project.github && (
+          {githubUrl && (
             <a
-              href={project.github}
+              href={githubUrl}
               target="_blank"
               rel="noreferrer"
               aria-label={`${project.name} source on GitHub`}
@@ -78,8 +82,8 @@ function ProjectCard({ project }) {
       <p className="project-card__description">{project.tagline}</p>
 
       <ul className="mono project-card__stack">
-        {project.stack.map((tech) => (
-          <li key={tech}>{tech}</li>
+        {stack.map((tech, index) => (
+          <li key={`${index}-${tech}`}>{tech}</li>
         ))}
       </ul>
     </div>

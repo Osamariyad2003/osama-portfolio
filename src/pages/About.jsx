@@ -1,9 +1,12 @@
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
 import "./About.css";
 
 function About() {
+  useDocumentTitle("About");
+
   return (
     <div className="page about-page">
-      <p className="eyebrow">About</p>
+      <h1 className="eyebrow">About</h1>
 
       <p className="about-page__lede">
         I build production software and developer tooling, based in Amman, Jordan.

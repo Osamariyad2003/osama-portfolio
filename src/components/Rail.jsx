@@ -30,7 +30,7 @@ function Rail() {
         <p className="mono rail__marker">PORTFOLIO / JO · 2026</p>
 
         <div className="rail__intro">
-          <h1 className="rail__name">OSAMA RIYAD</h1>
+          <p className="rail__name">OSAMA RIYAD</p>
           <p className="rail__role">Software Engineer</p>
           <p className="rail__pitch">
             I build reliable software systems and developer tools.

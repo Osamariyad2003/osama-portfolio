@@ -1,50 +1,118 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import PROJECTS from "../data/projects.json";
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
+import {
+  getYouTubeEmbedUrl,
+  isSafeHttpUrl,
+  resolveAssetUrl,
+} from "../utils/url.js";
 import "./ProjectDetail.css";
-
-function resolveAssetUrl(src) {
-  if (!src || /^https?:\/\//.test(src)) return src;
-  return `${import.meta.env.BASE_URL}${src.replace(/^\//, "")}`;
-}
-
-function getYouTubeEmbedUrl(url) {
-  if (!url) return null;
-  const match = url.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/
-  );
-  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}` : null;
-}
 
 function ProjectDetail() {
   const { slug } = useParams();
   const project = PROJECTS.find((p) => p.slug === slug);
-  const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [lightboxState, setLightboxState] = useState({ slug: null, index: null });
+  const [failedBySlug, setFailedBySlug] = useState({});
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const triggerButtonRef = useRef(null);
 
-  const screenshots = project?.screenshots ?? [];
-  const lightboxOpen = lightboxIndex !== null;
+  useDocumentTitle(project ? project.name : "Projects");
+
+  const screenshots = Array.isArray(project?.screenshots) ? project.screenshots : [];
+  const features = Array.isArray(project?.features) ? project.features : [];
+  const stack = Array.isArray(project?.stack) ? project.stack : [];
+
+  const activeIndex = lightboxState.slug === slug ? lightboxState.index : null;
+  const lightboxOpen =
+    activeIndex !== null && activeIndex >= 0 && activeIndex < screenshots.length;
+
+  const failedIndices = failedBySlug[slug] ?? {};
   const videoEmbedUrl = getYouTubeEmbedUrl(project?.video);
+  const githubUrl = isSafeHttpUrl(project?.github) ? project.github : null;
+  const demoUrl = isSafeHttpUrl(project?.demo) ? project.demo : null;
+  const videoUrl = isSafeHttpUrl(project?.video) ? project.video : null;
+
+  function closeLightbox() {
+    setLightboxState({ slug: null, index: null });
+    requestAnimationFrame(() => {
+      triggerButtonRef.current?.focus();
+    });
+  }
+
+  const openLightbox = (index, buttonEl) => {
+    triggerButtonRef.current = buttonEl;
+    setLightboxState({ slug, index });
+  };
 
   useEffect(() => {
     if (!lightboxOpen) return undefined;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
     function handleKeyDown(event) {
-      if (event.key === "Escape") setLightboxIndex(null);
-      if (event.key === "ArrowRight") {
-        setLightboxIndex((i) => (i + 1) % screenshots.length);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setLightboxState({ slug: null, index: null });
+        requestAnimationFrame(() => {
+          triggerButtonRef.current?.focus();
+        });
+        return;
       }
-      if (event.key === "ArrowLeft") {
-        setLightboxIndex((i) => (i - 1 + screenshots.length) % screenshots.length);
+
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length > 0) {
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+
+      if (screenshots.length <= 1) return;
+
+      if (event.key === "ArrowRight") {
+        setLightboxState((prev) => ({
+          slug,
+          index: ((prev.index ?? 0) + 1) % screenshots.length,
+        }));
+      } else if (event.key === "ArrowLeft") {
+        setLightboxState((prev) => ({
+          slug,
+          index: ((prev.index ?? 0) - 1 + screenshots.length) % screenshots.length,
+        }));
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [lightboxOpen, screenshots.length]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [lightboxOpen, screenshots.length, slug]);
 
   if (!project) {
     return <Navigate to="/projects" replace />;
   }
+
+  const markScreenshotFailed = (index) => {
+    setFailedBySlug((prev) => ({
+      ...prev,
+      [slug]: { ...(prev[slug] ?? {}), [index]: true },
+    }));
+  };
 
   return (
     <div className="page project-detail">
@@ -56,20 +124,20 @@ function ProjectDetail() {
       <p className="project-detail__tagline">{project.tagline}</p>
 
       <div className="project-detail__links">
-        {project.github && (
+        {githubUrl && (
           <a
             className="mono project-detail__link"
-            href={project.github}
+            href={githubUrl}
             target="_blank"
             rel="noreferrer"
           >
             GitHub <span aria-hidden="true">→</span>
           </a>
         )}
-        {project.demo ? (
+        {demoUrl ? (
           <a
             className="mono project-detail__link"
-            href={project.demo}
+            href={demoUrl}
             target="_blank"
             rel="noreferrer"
           >
@@ -80,10 +148,10 @@ function ProjectDetail() {
             Live Demo — not deployed
           </span>
         )}
-        {project.video && (
+        {videoUrl && (
           <a
             className="mono project-detail__link"
-            href={project.video}
+            href={videoUrl}
             target="_blank"
             rel="noreferrer"
           >
@@ -112,8 +180,8 @@ function ProjectDetail() {
           <dt className="eyebrow">Features</dt>
           <dd>
             <ul className="project-detail__list">
-              {project.features.map((feature) => (
-                <li key={feature}>{feature}</li>
+              {features.map((feature, index) => (
+                <li key={`${index}-${feature}`}>{feature}</li>
               ))}
             </ul>
           </dd>
@@ -123,8 +191,8 @@ function ProjectDetail() {
           <dt className="eyebrow">Tech Stack</dt>
           <dd>
             <ul className="project-detail__tags">
-              {project.stack.map((tag) => (
-                <li key={tag} className="mono">
+              {stack.map((tag, index) => (
+                <li key={`${index}-${tag}`} className="mono">
                   {tag}
                 </li>
               ))}
@@ -141,6 +209,7 @@ function ProjectDetail() {
                   src={videoEmbedUrl}
                   title={`${project.name} demo video`}
                   loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
@@ -154,21 +223,33 @@ function ProjectDetail() {
           <dd>
             {screenshots.length ? (
               <div className="project-detail__screenshots">
-                {screenshots.map((src, index) => (
-                  <button
-                    key={src}
-                    type="button"
-                    className="project-detail__screenshot-btn"
-                    onClick={() => setLightboxIndex(index)}
-                    aria-label={`View ${project.name} screenshot ${index + 1} full size`}
-                  >
-                    <img
-                      src={resolveAssetUrl(src)}
-                      alt={`${project.name} screenshot ${index + 1}`}
-                      loading="lazy"
-                    />
-                  </button>
-                ))}
+                {screenshots.map((src, index) =>
+                  failedIndices[index] ? (
+                    <div
+                      key={`${index}-${src}`}
+                      className="mono project-detail__screenshot-fallback"
+                      role="img"
+                      aria-label={`${project.name} screenshot ${index + 1} unavailable`}
+                    >
+                      Screenshot {index + 1} unavailable
+                    </div>
+                  ) : (
+                    <button
+                      key={`${index}-${src}`}
+                      type="button"
+                      className="project-detail__screenshot-btn"
+                      onClick={(e) => openLightbox(index, e.currentTarget)}
+                      aria-label={`View ${project.name} screenshot ${index + 1} full size`}
+                    >
+                      <img
+                        src={resolveAssetUrl(src)}
+                        alt={`${project.name} screenshot ${index + 1}`}
+                        loading="lazy"
+                        onError={() => markScreenshotFailed(index)}
+                      />
+                    </button>
+                  )
+                )}
               </div>
             ) : (
               <p className="project-detail__empty">Screenshots coming soon.</p>
@@ -189,16 +270,21 @@ function ProjectDetail() {
 
       {lightboxOpen && (
         <div
+          ref={dialogRef}
           className="project-detail__lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={`${project.name} screenshot ${lightboxIndex + 1} of ${screenshots.length}`}
-          onClick={() => setLightboxIndex(null)}
+          aria-label={`${project.name} screenshot ${activeIndex + 1} of ${screenshots.length}`}
+          onClick={closeLightbox}
         >
           <button
+            ref={closeButtonRef}
             type="button"
             className="project-detail__lightbox-close"
-            onClick={() => setLightboxIndex(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              closeLightbox();
+            }}
             aria-label="Close"
           >
             ×
@@ -210,7 +296,10 @@ function ProjectDetail() {
               className="project-detail__lightbox-nav project-detail__lightbox-nav--prev"
               onClick={(e) => {
                 e.stopPropagation();
-                setLightboxIndex((i) => (i - 1 + screenshots.length) % screenshots.length);
+                setLightboxState((prev) => ({
+                  slug,
+                  index: ((prev.index ?? 0) - 1 + screenshots.length) % screenshots.length,
+                }));
               }}
               aria-label="Previous screenshot"
             >
@@ -219,9 +308,10 @@ function ProjectDetail() {
           )}
 
           <img
+            key={`${slug}-${activeIndex}`}
             className="project-detail__lightbox-img"
-            src={resolveAssetUrl(screenshots[lightboxIndex])}
-            alt={`${project.name} screenshot ${lightboxIndex + 1}`}
+            src={resolveAssetUrl(screenshots[activeIndex])}
+            alt={`${project.name} screenshot ${activeIndex + 1}`}
             onClick={(e) => e.stopPropagation()}
           />
 
@@ -231,7 +321,10 @@ function ProjectDetail() {
               className="project-detail__lightbox-nav project-detail__lightbox-nav--next"
               onClick={(e) => {
                 e.stopPropagation();
-                setLightboxIndex((i) => (i + 1) % screenshots.length);
+                setLightboxState((prev) => ({
+                  slug,
+                  index: ((prev.index ?? 0) + 1) % screenshots.length,
+                }));
               }}
               aria-label="Next screenshot"
             >
@@ -241,7 +334,7 @@ function ProjectDetail() {
 
           {screenshots.length > 1 && (
             <p className="mono project-detail__lightbox-count">
-              {lightboxIndex + 1} / {screenshots.length}
+              {activeIndex + 1} / {screenshots.length}
             </p>
           )}
         </div>

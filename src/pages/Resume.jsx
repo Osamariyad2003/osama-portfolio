@@ -1,12 +1,15 @@
 import { EXPERIENCE, EDUCATION } from "../data/experience.js";
 import SKILLS from "../data/skills.js";
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
 import "./Resume.css";
 
 function Resume() {
+  useDocumentTitle("Resume");
+
   return (
     <div className="page resume-page">
       <div className="resume-page__header">
-        <p className="eyebrow">Resume</p>
+        <h1 className="eyebrow">Resume</h1>
         <a
           className="mono resume-page__download"
           href={`${import.meta.env.BASE_URL}resume.pdf`}
@@ -17,10 +20,10 @@ function Resume() {
       </div>
 
       <div className="resume-page__block">
-        <p className="mono resume-page__heading">Experience</p>
+        <h2 className="mono resume-page__heading">Experience</h2>
         <ul className="resume-page__list">
           {EXPERIENCE.map((item) => (
-            <li key={item.title} className="resume-page__entry">
+            <li key={`${item.org}-${item.date}-${item.title}`} className="resume-page__entry">
               <div className="resume-page__entry-head">
                 <h3>{item.title}</h3>
                 <p className="mono">{item.date}</p>
@@ -33,10 +36,10 @@ function Resume() {
       </div>
 
       <div className="resume-page__block">
-        <p className="mono resume-page__heading">Education</p>
+        <h2 className="mono resume-page__heading">Education</h2>
         <ul className="resume-page__list">
           {EDUCATION.map((item) => (
-            <li key={item.title} className="resume-page__entry">
+            <li key={`${item.org}-${item.date}-${item.title}`} className="resume-page__entry">
               <div className="resume-page__entry-head">
                 <h3>{item.title}</h3>
                 <p className="mono">{item.date}</p>
@@ -49,7 +52,7 @@ function Resume() {
       </div>
 
       <div className="resume-page__block">
-        <p className="mono resume-page__heading">Skills</p>
+        <h2 className="mono resume-page__heading">Skills</h2>
         <div className="resume-page__skills">
           {SKILLS.map((group) => (
             <div key={group.category}>

@@ -25,19 +25,19 @@ function TimelineRow({ item }) {
 function ExperienceEducation() {
   return (
     <section className="section experience-education">
-      <p className="eyebrow">Experience / Education</p>
+      <h2 className="eyebrow">Experience / Education</h2>
 
       <p className="mono timeline-subhead">Experience</p>
       <ul className="timeline-list">
         {EXPERIENCE.map((item) => (
-          <TimelineRow item={item} key={item.title} />
+          <TimelineRow item={item} key={`${item.org}-${item.date}-${item.title}`} />
         ))}
       </ul>
 
       <p className="mono timeline-subhead timeline-subhead--spaced">Education</p>
       <ul className="timeline-list">
         {EDUCATION.map((item) => (
-          <TimelineRow item={item} key={item.title} />
+          <TimelineRow item={item} key={`${item.org}-${item.date}-${item.title}`} />
         ))}
       </ul>
     </section>

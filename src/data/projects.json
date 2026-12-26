@@ -7,19 +7,19 @@
     "stack": [
       "FastAPI",
       "Python 3.12",
-      "Next.js 14",
+      "Next.js 15",
       "TypeScript",
-      "PayPal SDK",
+      "PayPal REST API",
       "PostgreSQL",
       "Claude Sonnet / Gemini",
       "Docker",
-      "Tailwind CSS"
+      "Tailwind CSS v4"
     ],
     "github": "https://github.com/Osamariyad2003/waseet",
     "demo": null,
     "overview": "Waseet (وسيط, \"mediator\") is an AI-mediated escrow platform built on PayPal rails for the PayPal AI Hackathon. When a buyer funds a deal, the platform captures and holds the funds in escrow. An LLM verifier inspects the seller's deliverable against testable acceptance criteria agreed upon by both parties, and a deterministic Python policy — never the LLM itself — decides whether that judgment is permitted to disburse funds. If confidence clears the threshold with zero failed criteria and no contest, funds auto-release to the seller; any anomaly, low confidence score, or buyer objection routes into dispute where funds remain securely held for human resolution.",
     "problem": "Escrow is fundamentally a trust product burdened by a human arbiter bottleneck: verifying digital deliverables takes time, creating delays and high operational costs. However, giving autonomous AI agents direct custody or disbursement power over money is reckless and vulnerable to prompt injection, hallucinations, and non-deterministic behavior. The core engineering challenge is enabling an agent to inspect work and recommend settlement, while guaranteeing through deterministic guardrails and immutable spend mandates that an agent can never misdirect or overspend funds.",
-    "architecture": "A clean, inward-pointing architecture built with FastAPI and PostgreSQL on the backend, paired with two independent Next.js 14 / TypeScript frontends (an Escrow client for buyers and sellers, and an Admin operations portal for dispute reviewers) supporting full English and Arabic (RTL). The backend domain layer cleanly isolates the state machine, decision policy, and spend mandates from HTTP and DB concerns. AI evaluation runs via pluggable Anthropic Claude or Google Gemini providers with strictly read-only tools (read_deal, read_criteria, read_deliverable). Outbound payments are governed by immutable spend mandates minted from deal parameters, preventing redirection. Deliverables are fetched via an SSRF-safe client restricting IP ranges and redirect hops, while PayPal webhooks enforce idempotent event handling backed by unique DB indexes and an append-only audit trail.",
+    "architecture": "A clean, inward-pointing architecture built with FastAPI and PostgreSQL on the backend, paired with two independent Next.js 15 / TypeScript frontends (an Escrow client for buyers and sellers, and an Admin operations portal for dispute reviewers) supporting full English and Arabic (RTL). The backend domain layer cleanly isolates the state machine, decision policy, and spend mandates from HTTP and DB concerns. AI evaluation runs via pluggable Anthropic Claude or Google Gemini providers with strictly read-only tools (read_deal, read_criteria, read_deliverable). Outbound payments are governed by immutable spend mandates minted from deal parameters, preventing redirection. Deliverables are fetched via an SSRF-safe client restricting IP ranges and redirect hops, while PayPal webhooks enforce idempotent event handling backed by unique DB indexes and an append-only audit trail.",
     "features": [
       "AI-drafted acceptance criteria generated from natural language deal descriptions, cryptographically locked with a SHA-256 checklist fingerprint",
       "Strict 'Decide, Don't Disburse' guardrail where AI agents possess only read-only evaluation tools and zero settlement authority",
@@ -135,7 +135,9 @@
       "Flask",
       "Celery",
       "Redis",
-      "React"
+      "PostgreSQL",
+      "React",
+      "Docker"
     ],
     "github": "https://github.com/Osamariyad2003/codebuster",
     "demo": null,
@@ -181,51 +183,51 @@
     "learned": "How to design an async pipeline where a slow LLM call doesn't block the fast path, and how to make queue depth and worker health visible instead of invisible."
   },
   {
-    "slug": "shughaily",
-    "name": "Shughaily",
-    "tagline": "Arabic-first, bilingual AI job copilot — parsing, embeddings, and LLM orchestration in production.",
+    "slug": "taskopia",
+    "name": "Taskopia",
+    "tagline": "Gamified productivity app where every completed task raises a procedural 3D landmark in your personal city.",
     "featured": true,
     "stack": [
       "React 19",
-      "Express",
-      "Flask",
-      "PostgreSQL/pgvector",
-      "Redis",
-      "TypeScript"
+      "TypeScript",
+      "Three.js",
+      "React Router 7",
+      "Vite",
+      "Notion API",
+      "Vercel"
     ],
-    "github": "https://github.com/Osamariyad2003/shughaily",
-    "demo": null,
-    "overview": "Al-Shughaily (\"Shughaily\") is a full-stack SaaS platform for Arabic-speaking job seekers, built to explore what an end-to-end AI product looks like when parsing, embeddings, LLM orchestration, background job scheduling, and a genuinely bilingual UI all have to work together in production — not just in a notebook. It's my signature project.",
-    "problem": "Most job-search tooling is built English-first with RTL bolted on as an afterthought — layout, iconography, and even LLM prompting tend to break down for Arabic-speaking users. Candidates also lack tools that go beyond keyword search: real semantic matching, ATS-aware feedback, and tailored application materials in their own language.",
-    "architecture": "A three-tier microservice system: a React 19 + Vite frontend (fully bilingual, RTL/LTR switchable without reload) talks over REST to an Express 5/TypeScript API that handles auth, billing, and dispatches async work via Redis/BullMQ. A separate Flask AI service runs 10 specialized pipelines — resume parsing, embeddings, LLM orchestration, ATS scoring — backed by PostgreSQL with pgvector for semantic job matching. Services authenticate to each other over an internal token with network isolation, and everything ships via Docker Compose.",
+    "github": "https://github.com/Osamariyad2003/Taskopia",
+    "demo": "https://taskopia-olive.vercel.app/",
+    "overview": "Taskopia is a local-first, gamified productivity workspace where every finished task or deep-focus session constructs a procedural 3D landmark inside a living personal city. Users organize work across board and table views, run deep-focus timers, sync pages and blocks from Notion, and explore their growing skyline in orbit, street-level walking, driveable car, or cinematic timeline recap modes.",
+    "problem": "Most task managers reward finished work with an empty list — checking items off erases the evidence of effort, making long-term progress feel invisible. Existing gamified timers typically stop at static 2D badges or single-tree counters without tying real task workflows, rich notes, and workspace organization to a persistent spatial world you can actually explore and customize.",
+    "architecture": "A local-first React 19 + TypeScript SPA powered by a custom procedural Three.js engine (`src/scene/`) and deployed on Vercel with serverless Notion OAuth and sync endpoints (`api/`). Application state runs through a typed React Context + `useReducer` store persisted locally with zero mandatory backend. The 3D engine deterministically synthesizes building meshes from task metadata (size, category, seed, custom styles) across themed districts (Downtown, Residential, Bistro, Botanical, Transit) using collision-free section plot placement and 2×2 superblock plazas for epic landmarks, complete with dynamic sky/lighting day-night cycles, street props, first-person walking, car physics/telemetry, shareable city codes, and serverless HMAC-signed Notion OAuth synchronization.",
     "features": [
-      "CV parsing (PDF/DOCX) into structured JSON via an LLM + regex pipeline",
-      "Semantic job matching using pgvector embeddings combined with skill-overlap scoring",
-      "ATS analysis with rule-based scoring plus LLM-generated improvement suggestions",
-      "Auto-tailored cover letter generation in Arabic or English",
-      "Role-specific interview prep with model answers",
-      "Full bilingual UI — Arabic RTL and English LTR, switchable live",
-      "Kanban-style application tracking and a conversational copilot assistant",
-      "Per-user API keys with usage quotas and billing"
+      "Procedurally generated 3D city across themed districts with day/night lighting cycles and collision-free plot placement",
+      "Street-level exploration via first-person walking mode and a customizable driveable car with live speed and gear telemetry",
+      "Cinematic skyline panorama and week/month recap journey modes that replay city growth chronologically",
+      "Board and table task views with inline-editable pages, priorities, due dates, tags, checklists, notes, and a command palette",
+      "Deep-focus countdown timer that constructs landmarks upon session completion across 12 themed workspaces",
+      "3D building customizer for tuning colors, roof architectures, rooftop props, heights, signs, and plot relocation",
+      "Multi-city management plus shareable city visit tokens and join codes for exploring other skylines",
+      "Notion OAuth integration via Vercel serverless functions to sync databases, inspect pages inline, and turn Notion blocks into tasks",
+      "Analytics dashboard tracking level progression, seasonal themes, focus breakdowns, and estimated CO₂ offset equivalents"
     ],
     "screenshots": [
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/01-login.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/02-login-error-state.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/03-dashboard.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/04-jobs-search-agents.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/05-job-detail.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/06-resume-manager.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/07-applications-tracker.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/08-saved-jobs.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/09-copilot-chat.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/10-billing.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/screenshots/11-settings.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/docs/screenshots/03-CV.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/docs/screenshots/04-Ats.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/shughaily/main/docs/screenshots/08-coverletter.png"
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/01-welcome-landing.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/02-dashboard.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/03-city-3d-day.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/04-city-3d-night.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/05-building-customizer.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/06-city-drive-mode.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/07-tasks-board.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/08-tasks-table.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/09-deep-focus-timer.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/10-analytics.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/11-social-cities.png",
+      "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/12-city-themes.png"
     ],
-    "challenges": "Keeping RTL and LTR layouts, auth, and configuration consistent across three separate services (React, Express, Flask) while switching languages live was far more involved than any single AI pipeline. Coordinating multiple async AI agents through BullMQ, with graceful fallback between LLM providers (OpenRouter primary, Groq fallback), also took several iterations to make reliable under load.",
-    "learned": "RTL support done properly is a layout architecture decision made from day one, not a CSS override added at the end — and orchestrating several LLM-backed pipelines in production surfaces failure modes (partial parses, provider timeouts, inconsistent structured output) that never show up in a single-notebook demo."
+    "challenges": "Keeping Three.js frame rates smooth as a city scales to dozens of procedural landmarks, street props, signs, and dynamic lights required switching heavy physical materials to tuned standard materials, deterministic geometry reuse, and cleanly decoupling imperative WebGL render-loop state (`SceneAPI`) from React UI re-renders.",
+    "learned": "Encoding task history spatially turns productivity data into something people genuinely want to revisit — and pairing a zero-latency local-first store with optional serverless OAuth proxies lets users start instantly without an account while still supporting rich integrations like Notion."
   },
   {
     "slug": "sakina",
@@ -454,7 +456,7 @@
       "Firebase"
     ],
     "github": null,
-    "demo": "https://www.mediafire.com/file/yeyagop7cpn3juf/med-just/file",
+    "demo": null,
     "overview": "MedJust is a cross-platform Flutter app for medical students, bundling study tools and campus utilities — a Pomodoro timer, timestamped video notes, lecture browsing, a document viewer, news, a chat-based guide assistant, and even a university map — into one app.",
     "problem": "Medical students juggle a scattered set of tools for study timing, lecture review, and campus logistics. MedJust consolidates the ones used daily into a single, purpose-built app instead of five unrelated ones.",
     "architecture": "Built with clean architecture: feature modules each separate presentation and data layers, state is managed with the BLoC pattern (`flutter_bloc`), and dependency injection is centralized at `lib/core/di/di.dart`. Firebase backs data sync, with a custom local-storage layer and a custom app router.",
@@ -487,6 +489,7 @@
     "featured": true,
     "stack": [
       "Next.js 14",
+      "TypeScript",
       "React",
       "Firebase",
       "Leaflet",
@@ -601,16 +604,18 @@
     "tagline": "Full-stack cinema booking platform — customer booking flow plus an admin management panel.",
     "featured": false,
     "stack": [
-      "React 18",
+      "React 19",
       "Vite",
       "Node.js/Express",
-      "SQLite/MySQL"
+      "Sequelize",
+      "SQLite/MySQL",
+      "Stripe"
     ],
     "github": "https://github.com/Osamariyad2003/prime_cinema",
     "demo": null,
     "overview": "Prime Cinema is a full-stack cinema booking platform: a minimalist black/white/red React frontend for browsing movies and booking seats, backed by a Node.js/Express API (prime_cinema_backend) that also powers an admin panel for managing cinemas, screens, and showtimes.",
     "problem": "Cinema booking needs to handle a fairly deep data hierarchy — cinemas contain screens, screens have seats and showtimes — while staying fast and simple for the customer picking a seat, and still giving admins real control over the catalog and schedule.",
-    "architecture": "The React 18 + Vite frontend (Montserrat type, #050505/#E50914/#FFFFFF palette) talks to a separate Express API on a different port, which organizes data hierarchically — cinemas → screens → seats/showtimes — through models, services, and routes, with SQLite for local dev and MySQL support via environment config. The backend also serves a server-rendered admin panel for managing the whole catalog, and the DB schema auto-syncs safely (`alter: true`) as it evolves.",
+    "architecture": "The React 19 + Vite frontend (Montserrat type, #050505/#E50914/#FFFFFF palette) talks to a separate Express API on a different port, which organizes data hierarchically — cinemas → screens → seats/showtimes — through models, services, and routes, with SQLite for local dev and MySQL support via environment config. The backend also serves a server-rendered admin panel for managing the whole catalog, and the DB schema auto-syncs safely (`alter: true`) as it evolves.",
     "features": [
       "Movie browsing with detailed info and showtime listings",
       "Interactive seat selection with a visual seat map",

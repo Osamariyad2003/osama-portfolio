@@ -4,7 +4,7 @@ import "./Skills.css";
 function Skills() {
   return (
     <section className="section skills">
-      <p className="eyebrow">Skills / Tech Stack</p>
+      <h2 className="eyebrow">Skills / Tech Stack</h2>
 
       <div className="skills__grid">
         {SKILLS.map((group) => (

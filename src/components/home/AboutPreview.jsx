@@ -4,10 +4,10 @@ import "./AboutPreview.css";
 function AboutPreview() {
   return (
     <section className="section about-preview">
-      <p className="eyebrow">About</p>
+      <h2 className="eyebrow">About</h2>
 
       <p className="about-preview__lede">
-        I build production software and machine learning tooling, based in Amman, Jordan.
+        I build production software and developer tooling, based in Amman, Jordan.
       </p>
 
       <p className="about-preview__body">

@@ -4,7 +4,7 @@ import "./ContactCTA.css";
 function ContactCTA() {
   return (
     <section className="section contact-cta">
-      <p className="eyebrow">Contact</p>
+      <h2 className="eyebrow">Contact</h2>
 
       <p className="contact-cta__line">Have a project in mind? Let&apos;s talk.</p>
 

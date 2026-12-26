@@ -1,10 +1,13 @@
 import SITE from "../data/site.js";
+import useDocumentTitle from "../hooks/useDocumentTitle.js";
 import "./Contact.css";
 
 function Contact() {
+  useDocumentTitle("Contact");
+
   return (
     <div className="page contact-page">
-      <p className="eyebrow">Contact</p>
+      <h1 className="eyebrow">Contact</h1>
 
       <p className="contact-page__line">
         Have a project in mind? Reach out at{" "}

@@ -138,9 +138,23 @@
 
 .project-detail__screenshots img {
   width: 100%;
+  min-height: 140px;
   display: block;
   border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--fg) 3%, var(--bg));
   transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.project-detail__screenshot-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: 16px;
+  border: 1px dashed var(--border-strong);
+  color: var(--mute);
+  font-size: 12px;
+  text-align: center;
 }
 
 .project-detail__screenshot-btn:hover img,

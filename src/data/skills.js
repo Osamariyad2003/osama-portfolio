@@ -1,11 +1,24 @@
 const SKILLS = [
   {
     category: "Languages",
-    items: ["Python", "JavaScript", "TypeScript", "SQL"],
+    items: ["Python", "JavaScript", "TypeScript", "Dart", "SQL"],
   },
   {
     category: "Frameworks & Tools",
-    items: ["React", "Flutter", "Node", "Flask", "Django", "FastAPI", "Odoo", "Celery"],
+    items: [
+      "React",
+      "Next.js",
+      "React Native",
+      "Flutter",
+      "Node.js",
+      "Express",
+      "FastAPI",
+      "Flask",
+      "Django",
+      "Odoo",
+      "Celery",
+      "Tailwind CSS",
+    ],
   },
   {
     category: "Infrastructure",
@@ -18,7 +31,6 @@ const SKILLS = [
       "MCP Servers",
       "Tool Calling",
       "RAG & Embeddings",
-
     ],
   },
 ];

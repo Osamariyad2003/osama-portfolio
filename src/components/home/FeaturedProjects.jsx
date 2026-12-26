@@ -8,7 +8,7 @@ function FeaturedProjects() {
 
   return (
     <section className="section featured-projects">
-      <p className="eyebrow">Featured Projects</p>
+      <h2 className="eyebrow">Featured Projects</h2>
 
       <div className="featured-projects__grid">
         {featured.map((project) => (
