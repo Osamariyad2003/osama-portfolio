@@ -5,9 +5,14 @@
   max-width: var(--rail-max);
   height: 100vh;
   overflow-y: auto;
+  scrollbar-width: none;
   flex-shrink: 0;
-  padding: 56px var(--gutter);
+  padding: 44px var(--gutter);
   border-right: 1px dotted var(--border-strong);
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
 }
 
 .rail__inner {
@@ -21,7 +26,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--fg-muted);
-  margin: 0 0 64px;
+  margin: 0 0 40px;
 }
 
 .rail__name {
@@ -30,6 +35,11 @@
   font-size: clamp(32px, 3.6vw, 44px);
   line-height: 1;
   letter-spacing: -0.03em;
+}
+
+.rail__name-link {
+  text-decoration: none;
+  color: inherit;
 }
 
 .rail__role {
@@ -47,9 +57,51 @@
   line-height: 1.6;
 }
 
+/* Interactive Tools Row (Ask ⌘K, X-ray, Merged PR count) */
+.rail__tools {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rail__tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    background 0.2s var(--ease);
+}
+
+.rail__tool-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.rail__tool-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+.rail__tool-btn kbd {
+  font-family: inherit;
+  font-size: 10px;
+  opacity: 0.68;
+}
+
 .rail__nav {
   margin-top: auto;
-  padding-top: 64px;
+  padding-top: 28px;
 }
 
 .rail__nav a {
@@ -59,11 +111,14 @@
   padding: 8px 0;
   text-decoration: none;
   color: var(--fg-muted);
-  transition: color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.25s var(--ease);
 }
 
 .rail__nav a:hover {
   color: var(--fg);
+  transform: translateX(4px);
 }
 
 .rail__nav a.active {
@@ -84,12 +139,12 @@
 }
 
 .rail__divider {
-  margin-top: 40px;
+  margin-top: 28px;
   border-top: 1px dotted var(--border-strong);
 }
 
 .rail__social {
-  margin-top: 24px;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -115,11 +170,74 @@
     height: auto;
     border-right: none;
     border-bottom: 1px dotted var(--border-strong);
-    padding: 40px var(--gutter);
+    padding: 36px var(--gutter);
   }
 
   .rail__nav {
-    margin-top: 40px;
+    margin-top: 32px;
     padding-top: 0;
+  }
+
+  /* Compact top bar on mobile subpages (/projects, /about, /resume, /contact) */
+  .rail--subpage {
+    padding: 16px var(--gutter);
+  }
+
+  .rail--subpage .rail__marker,
+  .rail--subpage .rail__role,
+  .rail--subpage .rail__pitch,
+  .rail--subpage .rail__divider,
+  .rail--subpage .rail__social {
+    display: none;
+  }
+
+  .rail--subpage .rail__inner {
+    gap: 12px;
+  }
+
+  .rail--subpage .rail__intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rail--subpage .rail__name {
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+
+  .rail--subpage .rail__tools {
+    margin-top: 0;
+  }
+
+  .rail--subpage .rail__nav {
+    margin-top: 0;
+  }
+
+  .rail--subpage .rail__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .rail--subpage .rail__nav a {
+    padding: 4px 0;
+    gap: 6px;
+  }
+
+  .rail--subpage .rail__nav a:hover {
+    transform: none;
+  }
+
+  .rail--subpage .rail__nav-label {
+    font-size: 13px;
+  }
+
+  /* On mobile project detail (/projects/:slug), Rail moves below the project as a footer nav */
+  .rail--project-detail {
+    border-bottom: none;
+    border-top: 1px dotted var(--border-strong);
+    padding: 28px var(--gutter) 44px;
   }
 }

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App.jsx";
 import ErrorBoundary from "../components/ErrorBoundary.jsx";
 import ProjectCard from "../components/ProjectCard.jsx";
@@ -14,8 +14,13 @@ function renderApp(initialEntries = ["/"], initialIndex) {
   );
 }
 
-describe("Application Workflows, Lightbox, Accessibility & Resilience (IT, NEG, EDGE, ACC)", () => {
-  it("ACC-01 & IT-03: renders Home, updates document.title across routes, and triggers scrollTo(0, 0)", async () => {
+describe("Application Workflows, Interactive Actions, Lightbox, Accessibility & Resilience", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
+
+  it("ACC-01 & IT-03: renders Home with Rail, updates document.title across routes, and triggers scrollTo(0, 0)", async () => {
     const user = userEvent.setup();
     window.scrollTo.mockClear();
 
@@ -27,13 +32,60 @@ describe("Application Workflows, Lightbox, Accessibility & Resilience (IT, NEG, 
 
     await user.click(screen.getByRole("link", { name: /02\s*Projects/i }));
     expect(document.title).toBe("Projects — Osama Riyad");
-    expect(screen.getByRole("heading", { level: 1, name: /All Projects/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: /All Projects/i })
+    ).toBeInTheDocument();
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
 
     await user.click(screen.getByRole("link", { name: /04\s*Resume/i }));
     expect(document.title).toBe("Resume — Osama Riyad");
     const downloadLink = screen.getByRole("link", { name: /Download PDF/i });
     expect(downloadLink).toHaveAttribute("download");
+  });
+
+  it("MOB-01: marks project detail routes with layout--project-detail so mobile renders the project before the Rail sidebar", () => {
+    const { container, unmount } = renderApp(["/projects/mizan"]);
+    expect(container.querySelector(".layout--project-detail")).toBeInTheDocument();
+    expect(container.querySelector(".rail--project-detail")).toBeInTheDocument();
+    unmount();
+
+    const homeRender = renderApp(["/"]);
+    expect(
+      homeRender.container.querySelector(".layout--project-detail")
+    ).not.toBeInTheDocument();
+    expect(
+      homeRender.container.querySelector(".rail--subpage")
+    ).not.toBeInTheDocument();
+  });
+
+  it("ACT-01: opens Ask ⌘K palette from Rail or shortcut, highlights matching project cards, and clears filter", async () => {
+    const user = userEvent.setup();
+    renderApp(["/"]);
+
+    await user.click(screen.getByRole("button", { name: /Ask command palette/i }));
+    expect(
+      screen.getByRole("dialog", { name: /Ask Osama's portfolio assistant/i })
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /Show me the Odoo & enterprise platforms/i,
+      })
+    );
+
+    expect(
+      screen.getByText(/SHOWING: ODOO ERP & ENTERPRISE/i)
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(
+      screen.queryByRole("dialog", { name: /Ask Osama's portfolio assistant/i })
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /SHOW ALL/i }));
+    expect(
+      screen.queryByText(/SHOWING: ODOO ERP & ENTERPRISE/i)
+    ).not.toBeInTheDocument();
   });
 
   it("IT-02 & E2E-04: opens lightbox, navigates circularly via keyboard/buttons, traps Tab focus, locks body scroll, and closes on Escape", async () => {
@@ -50,27 +102,22 @@ describe("Application Workflows, Lightbox, Accessibility & Resilience (IT, NEG, 
     expect(document.body.style.overflow).toBe("hidden");
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
 
-    // Initial focus moves to Close button inside modal
     const closeBtn = screen.getByRole("button", { name: "Close" });
     const nextBtn = screen.getByRole("button", { name: "Next screenshot" });
     expect(document.activeElement).toBe(closeBtn);
 
-    // Focus trap: Shift+Tab on first focusable wraps to last focusable (Next button)
     fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(nextBtn);
 
-    // Focus trap: Tab on last focusable wraps back to Close button
     fireEvent.keyDown(window, { key: "Tab", shiftKey: false });
     expect(document.activeElement).toBe(closeBtn);
 
-    // Circular ArrowLeft wraps 1/3 -> 3/3, ArrowRight wraps 3/3 -> 1/3
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(screen.getByText("3 / 3")).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("1 / 3")).toBeInTheDocument();
 
-    // Escape closes dialog and restores body overflow
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe("");
@@ -80,27 +127,33 @@ describe("Application Workflows, Lightbox, Accessibility & Resilience (IT, NEG, 
     const user = userEvent.setup();
     renderApp(["/projects/waseet"]);
 
-    // Open screenshot #25 (index 24) on Waseet (29 screenshots)
     await user.click(
-      screen.getByRole("button", { name: /View Waseet — وسيط screenshot 25 full size/i })
+      screen.getByRole("button", {
+        name: /View Waseet — وسيط screenshot 25 full size/i,
+      })
     );
     expect(screen.getByText("25 / 29")).toBeInTheDocument();
 
-    // Navigate away via Rail to Projects and open a 3-screenshot project
     await user.click(screen.getByRole("link", { name: /02\s*Projects/i }));
-    await user.click(screen.getByRole("link", { name: "Spatial 3D File Explorer" }));
+    await user.click(
+      screen.getByRole("link", { name: "Spatial 3D File Explorer" })
+    );
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("IT-04 & NEG-05: handles unknown :slug redirect and unknown top-level 404 route safely", () => {
     const { unmount } = renderApp(["/projects/non-existent-project-slug"]);
-    expect(screen.getByRole("heading", { level: 1, name: /All Projects/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: /All Projects/i })
+    ).toBeInTheDocument();
     unmount();
 
     renderApp(["/unknown-top-level-route"]);
     expect(screen.getByText("404")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: /Page not found\./i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Page not found\./i })
+    ).toBeInTheDocument();
   });
 
   it("NEG-02 & NEG-03: ProjectCard survives missing stack array and strips unsafe javascript: links", () => {
@@ -131,12 +184,18 @@ describe("Application Workflows, Lightbox, Accessibility & Resilience (IT, NEG, 
     const { unmount } = renderApp(["/"]);
     const chartImg = screen.getByAltText(/GitHub contribution graph/i);
     fireEvent.error(chartImg);
-    expect(screen.queryByAltText(/GitHub contribution graph/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Contribution graph unavailable/i)).toBeInTheDocument();
+    expect(
+      screen.queryByAltText(/GitHub contribution graph/i)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Contribution graph unavailable/i)
+    ).toBeInTheDocument();
     unmount();
 
     renderApp(["/projects/spatial-3d-file-explorer"]);
-    const firstShot = screen.getByAltText("Spatial 3D File Explorer screenshot 1");
+    const firstShot = screen.getByAltText(
+      "Spatial 3D File Explorer screenshot 1"
+    );
     fireEvent.error(firstShot);
     expect(screen.getByText("Screenshot 1 unavailable")).toBeInTheDocument();
   });
@@ -157,7 +216,9 @@ describe("Application Workflows, Lightbox, Accessibility & Resilience (IT, NEG, 
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: /Something went wrong loading this view\./i })
+      screen.getByRole("heading", {
+        name: /Something went wrong loading this view\./i,
+      })
     ).toBeInTheDocument();
 
     rerender(

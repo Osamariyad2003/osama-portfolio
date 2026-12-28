@@ -1,0 +1,57 @@
+.line-follower {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 34px;
+  height: 100vh;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.line-follower__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.line-follower__track {
+  stroke: rgba(237, 235, 230, 0.1);
+  stroke-width: 1.2;
+}
+
+.line-follower__active {
+  stroke: var(--accent);
+  stroke-width: 1.65;
+  filter: drop-shadow(0 0 6px rgba(43, 76, 240, 0.65));
+}
+
+.line-follower__bot {
+  position: absolute;
+  width: 20px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: top, left, transform;
+}
+
+.line-follower__led {
+  animation: botBlink 1.2s steps(2) infinite;
+}
+
+@keyframes botBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 760px) {
+  .line-follower {
+    width: 22px;
+    opacity: 0.65;
+  }
+}

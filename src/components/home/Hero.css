@@ -8,6 +8,7 @@
   letter-spacing: 0.14em;
   color: var(--fg-muted);
   margin-bottom: 24px;
+  animation: heroFadeUp 0.65s var(--ease-out) both;
 }
 
 .hero__headline {
@@ -15,6 +16,42 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
   max-width: 20ch;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.hero__word-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero__word {
+  display: inline-block;
+  animation: heroWordRise 0.8s var(--ease) both;
+}
+
+@keyframes heroWordRise {
+  from {
+    opacity: 0;
+    transform: translateY(108%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hero__sub {
@@ -23,6 +60,7 @@
   color: var(--fg-muted);
   line-height: 1.7;
   max-width: 56ch;
+  animation: heroFadeUp 0.75s var(--ease-out) 0.36s both;
 }
 
 .hero__actions {
@@ -30,6 +68,7 @@
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 40px;
+  animation: heroFadeUp 0.75s var(--ease-out) 0.48s both;
 }
 
 .hero__cta {
@@ -39,12 +78,17 @@
   padding: 12px 20px;
   border: 1px solid var(--border-strong);
   color: var(--fg);
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition:
+    border-color 0.22s var(--ease),
+    color 0.22s var(--ease),
+    transform 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
 }
 
 .hero__cta:hover {
   border-color: var(--accent);
   color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .hero__cta--primary {
@@ -55,7 +99,7 @@
 
 .hero__cta--primary:hover {
   color: var(--paper);
-  opacity: 0.9;
+  box-shadow: 0 10px 24px -8px rgba(43, 76, 240, 0.7);
 }
 
 @media (max-width: 900px) {

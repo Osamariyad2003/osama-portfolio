@@ -1,15 +1,44 @@
 import { Link } from "react-router-dom";
+import { usePortfolioInteractive } from "../context/PortfolioInteractiveContext.js";
 import { isSafeHttpUrl } from "../utils/url.js";
 import "./ProjectCard.css";
 
 function ProjectCard({ project }) {
+  const {
+    hoveredSlug,
+    setHoveredSlug,
+    activeFilter,
+  } = usePortfolioInteractive();
+
   const githubUrl = isSafeHttpUrl(project.github) ? project.github : null;
   const rawLiveUrl = project.demo || project.video;
   const liveUrl = isSafeHttpUrl(rawLiveUrl) ? rawLiveUrl : null;
   const stack = Array.isArray(project.stack) ? project.stack : [];
 
+  const isFiltering = Boolean(
+    activeFilter &&
+      Array.isArray(activeFilter.matchSlugs) &&
+      activeFilter.matchSlugs.length > 0
+  );
+  const isFilterHit = isFiltering && activeFilter.matchSlugs.includes(project.slug);
+  const isSiblingDimmed =
+    Boolean(hoveredSlug) && hoveredSlug !== project.slug;
+
+  const cardClasses = [
+    "project-card",
+    isSiblingDimmed ? "is-sibling-dim" : "",
+    isFiltering && !isFilterHit ? "is-filter-dim" : "",
+    isFilterHit ? "is-filter-hit" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className="project-card">
+    <div
+      className={cardClasses}
+      onMouseEnter={() => setHoveredSlug(project.slug)}
+      onMouseLeave={() => setHoveredSlug(null)}
+    >
       <div className="project-card__top">
         <svg
           className="project-card__folder"

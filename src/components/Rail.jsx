@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
+import { usePortfolioInteractive } from "../context/PortfolioInteractiveContext.js";
 import CERTIFICATIONS from "../data/certifications.js";
 import SITE from "../data/site.js";
 import "./Rail.css";
@@ -17,24 +18,48 @@ const SOCIAL_LINKS = [
   { label: "Email", href: `mailto:${SITE.email}` },
 ];
 
-function Rail() {
-  // The Certifications tab only appears once there's at least one entry
-  // in src/data/certifications.js — nothing else needs to change.
+function Rail({ isHome = true, isProjectDetail = false }) {
+  const { openAsk } = usePortfolioInteractive();
+
   const navItems = CERTIFICATIONS.length
     ? [...NAV_ITEMS, { path: "/certifications", label: "Certifications", index: "06" }]
     : NAV_ITEMS;
 
+  const railClasses = [
+    "rail",
+    !isHome ? "rail--subpage" : "",
+    isProjectDetail ? "rail--project-detail" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <aside className="rail">
+    <aside className={railClasses}>
       <div className="rail__inner">
         <p className="mono rail__marker">PORTFOLIO / JO · 2026</p>
 
         <div className="rail__intro">
-          <p className="rail__name">OSAMA RIYAD</p>
+          <p className="rail__name">
+            <Link to="/" className="rail__name-link">
+              OSAMA RIYAD
+            </Link>
+          </p>
           <p className="rail__role">Software Engineer</p>
           <p className="rail__pitch">
             I build reliable software systems and developer tools.
           </p>
+
+          <div className="rail__tools mono" role="toolbar" aria-label="Interactive portfolio tools">
+            <button
+              id="askbtn"
+              type="button"
+              className="rail__tool-btn"
+              onClick={openAsk}
+              aria-label="Ask command palette"
+            >
+              Ask <kbd>⌘K</kbd>
+            </button>
+          </div>
         </div>
 
         <nav className="rail__nav" aria-label="Primary navigation">
