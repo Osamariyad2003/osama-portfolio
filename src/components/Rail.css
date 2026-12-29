@@ -21,12 +21,33 @@
   min-height: 100%;
 }
 
+@keyframes railFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes railLineDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .rail__marker {
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--fg-muted);
   margin: 0 0 40px;
+  animation: railFadeSlide 0.55s var(--ease-out) both;
 }
 
 .rail__name {
@@ -35,11 +56,21 @@
   font-size: clamp(32px, 3.6vw, 44px);
   line-height: 1;
   letter-spacing: -0.03em;
+  animation: railFadeSlide 0.6s var(--ease-out) 0.08s both;
 }
 
 .rail__name-link {
   text-decoration: none;
   color: inherit;
+  display: inline-block;
+  transition:
+    color 0.25s ease,
+    letter-spacing 0.35s var(--ease-out);
+}
+
+.rail__name-link:hover {
+  color: var(--accent);
+  letter-spacing: -0.01em;
 }
 
 .rail__role {
@@ -47,6 +78,7 @@
   font-size: 14px;
   color: var(--accent);
   margin-top: 16px;
+  animation: railFadeSlide 0.6s var(--ease-out) 0.15s both;
 }
 
 .rail__pitch {
@@ -55,15 +87,17 @@
   max-width: 30ch;
   margin-top: 20px;
   line-height: 1.6;
+  animation: railFadeSlide 0.6s var(--ease-out) 0.22s both;
 }
 
-/* Interactive Tools Row (Ask ⌘K, X-ray, Merged PR count) */
+/* Interactive Tools Row (Ask ⌘K) */
 .rail__tools {
   margin-top: 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  animation: railFadeSlide 0.6s var(--ease-out) 0.28s both;
 }
 
 .rail__tool-btn {
@@ -105,6 +139,11 @@
   padding-top: 28px;
 }
 
+.rail__nav li {
+  animation: railFadeSlide 0.55s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 65ms + 0.3s);
+}
+
 .rail__nav a {
   display: flex;
   align-items: baseline;
@@ -112,7 +151,9 @@
   padding: 8px 0;
   text-decoration: none;
   color: var(--fg-muted);
-  transition: color 0.2s ease;
+  transition:
+    color 0.22s ease,
+    transform 0.3s var(--ease-out);
 }
 
 /* Animated accent indicator that slides in on hover / active link */
@@ -120,13 +161,13 @@
   content: "";
   align-self: center;
   width: 0;
-  height: 1px;
+  height: 1.5px;
   margin-right: -12px;
   background: var(--accent);
-  box-shadow: 0 0 8px rgba(43, 76, 240, 0.8);
+  box-shadow: 0 0 8px rgba(43, 76, 240, 0.85);
   transition:
-    width 0.3s var(--ease-out),
-    margin-right 0.3s var(--ease-out);
+    width 0.32s var(--ease-out),
+    margin-right 0.32s var(--ease-out);
 }
 
 .rail__nav a:hover::before,
@@ -137,6 +178,11 @@
 
 .rail__nav a:hover {
   color: var(--fg);
+  transform: translateX(4px);
+}
+
+.rail__nav a:hover .rail__nav-index {
+  color: var(--accent);
 }
 
 .rail__nav a.active {
@@ -147,18 +193,26 @@
   color: var(--accent);
 }
 
+.rail__nav a.active .rail__nav-label {
+  letter-spacing: 0.01em;
+}
+
 .rail__nav-index {
   font-size: 12px;
   color: var(--mute);
+  transition: color 0.22s ease;
 }
 
 .rail__nav-label {
   font-size: 15px;
+  transition: letter-spacing 0.28s var(--ease-out);
 }
 
 .rail__divider {
   margin-top: 28px;
   border-top: 1px dotted var(--border-strong);
+  transform-origin: left center;
+  animation: railLineDraw 0.7s var(--ease-out) 0.6s both;
 }
 
 .rail__social {
@@ -168,16 +222,46 @@
   gap: 10px;
 }
 
+.rail__social li {
+  animation: railFadeSlide 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 0.68s);
+}
+
 .rail__social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 13px;
   text-decoration: none;
   color: var(--fg-muted);
-  transition: color 0.2s ease;
+  padding-bottom: 2px;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    color 0.22s ease,
+    background-size 0.3s var(--ease-out);
+}
+
+.rail__social-arrow {
+  font-size: 11px;
+  opacity: 0;
+  transform: translate(-4px, 3px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s var(--ease-out);
 }
 
 .rail__social a:hover {
   color: var(--accent);
+  background-size: 100% 1px;
+}
+
+.rail__social a:hover .rail__social-arrow {
+  opacity: 1;
+  transform: translate(0, 0);
 }
 
 @media (max-width: 900px) {

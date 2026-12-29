@@ -64,8 +64,8 @@ function Rail({ isHome = true, isProjectDetail = false }) {
 
         <nav className="rail__nav" aria-label="Primary navigation">
           <ul>
-            {navItems.map((item) => (
-              <li key={item.path}>
+            {navItems.map((item, idx) => (
+              <li key={item.path} style={{ "--i": idx }}>
                 <NavLink to={item.path} end={item.end}>
                   <span className="mono rail__nav-index">{item.index}</span>
                   <span className="rail__nav-label">{item.label}</span>
@@ -78,14 +78,17 @@ function Rail({ isHome = true, isProjectDetail = false }) {
         <div className="rail__divider" aria-hidden="true" />
 
         <ul className="rail__social">
-          {SOCIAL_LINKS.map((link) => (
-            <li key={link.label}>
+          {SOCIAL_LINKS.map((link, idx) => (
+            <li key={link.label} style={{ "--i": idx }}>
               <a
                 href={link.href}
                 target={link.href.startsWith("http") ? "_blank" : undefined}
                 rel={link.href.startsWith("http") ? "noreferrer" : undefined}
               >
-                {link.label}
+                <span className="rail__social-label">{link.label}</span>
+                <span className="rail__social-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </a>
             </li>
           ))}
