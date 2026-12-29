@@ -2,7 +2,7 @@
   {
     "slug": "waseet",
     "name": "Waseet — وسيط",
-    "tagline": "AI-mediated escrow on PayPal — deterministic safety gates, explainable AI verification, and spend mandates.",
+    "tagline": "PayPal escrow with AI-assisted verification and secure payouts.",
     "featured": true,
     "stack": [
       "FastAPI",
@@ -69,7 +69,7 @@
   {
     "slug": "mizan",
     "name": "Mizan — ميزان",
-    "tagline": "Arabic-first legal RAG platform — hybrid retrieval, article-level citations, and case analysis across Jordanian statutes and international treaties.",
+    "tagline": "Arabic legal research with cited answers and case analysis.",
     "featured": true,
     "stack": [
       "Python 3.12",
@@ -129,7 +129,7 @@
   {
     "slug": "codebuster",
     "name": "CodeBuster",
-    "tagline": "AI-driven PR-review platform that surfaces issues before humans do.",
+    "tagline": "AI-powered reviews that catch issues in pull requests.",
     "featured": true,
     "stack": [
       "Flask",
@@ -185,7 +185,7 @@
   {
     "slug": "taskopia",
     "name": "Taskopia",
-    "tagline": "Gamified productivity app where every completed task raises a procedural 3D landmark in your personal city.",
+    "tagline": "A task planner where progress builds your 3D city.",
     "featured": true,
     "stack": [
       "React 19",
@@ -232,7 +232,7 @@
   {
     "slug": "sakina",
     "name": "Sakina — سكينة",
-    "tagline": "Arabic-first mental-health and wellbeing app for young Arabic-speaking users in Jordan.",
+    "tagline": "Arabic mental wellness app for young people in Jordan.",
     "featured": true,
     "stack": [
       "React Native",
@@ -286,7 +286,7 @@
   {
     "slug": "nexushr",
     "name": "NexusHR",
-    "tagline": "Multi-tenant HR platform — people, time off, attendance, payroll, recruitment and reporting behind role-based access.",
+    "tagline": "HR platform for people, payroll, hiring, and attendance.",
     "featured": true,
     "stack": [
       "React 18",
@@ -341,7 +341,7 @@
   {
     "slug": "souq",
     "name": "Souq Connect",
-    "tagline": "Odoo addon that models cash-on-delivery accounting for MENA retail, properly — as real ledger entries.",
+    "tagline": "Odoo cash-on-delivery accounting for MENA retailers.",
     "featured": true,
     "stack": [
       "Odoo 18",
@@ -384,7 +384,7 @@
   {
     "slug": "demitasse",
     "name": "Démitasse — Coffee House",
-    "tagline": "Full-stack Odoo 18 module managing the complete coffee lifecycle — roastery, shop, HR, SCA cupping, FEFO freshness, and loyalty.",
+    "tagline": "Odoo module for coffee operations, from roasting to loyalty.",
     "featured": true,
     "stack": [
       "Odoo 18",
@@ -447,7 +447,7 @@
   {
     "slug": "medjust",
     "name": "MedJust",
-    "tagline": "Flutter study companion for medical students — timers, lecture notes, and campus tools in one app.",
+    "tagline": "Study tools and campus resources for medical students.",
     "featured": false,
     "stack": [
       "Flutter",
@@ -485,7 +485,7 @@
   {
     "slug": "travler",
     "name": "Travler",
-    "tagline": "Budget travel planner with an interactive map — free tiers only, zero tracking.",
+    "tagline": "A privacy-friendly travel planner with an interactive map.",
     "featured": true,
     "stack": [
       "Next.js 14",
@@ -526,7 +526,7 @@
   {
     "slug": "spatial-3d-file-explorer",
     "name": "Spatial 3D File Explorer",
-    "tagline": "VS Code extension that renders your workspace as an interactive 3D force-directed graph.",
+    "tagline": "Explore your workspace as an interactive 3D graph.",
     "featured": true,
     "stack": [
       "TypeScript",
@@ -559,7 +559,7 @@
   {
     "slug": "student-learning-workspace",
     "name": "SLW — Student Learning Workspace",
-    "tagline": "Obsidian-style linked notes, spaced-repetition flashcards, and study tracking for coursework.",
+    "tagline": "Linked notes, flashcards, and study tracking for coursework.",
     "featured": false,
     "stack": [
       "Next.js 14",
@@ -601,7 +601,7 @@
   {
     "slug": "prime-cinema",
     "name": "Prime Cinema",
-    "tagline": "Full-stack cinema booking platform — customer booking flow plus an admin management panel.",
+    "tagline": "Cinema ticket booking with an admin management panel.",
     "featured": false,
     "stack": [
       "React 19",
@@ -649,7 +649,7 @@
   {
     "slug": "ulmo-ecommerce",
     "name": "Ulmo E-Commerce",
-    "tagline": "Cross-platform Flutter storefront with a Firebase backend and web admin panel.",
+    "tagline": "Flutter storefront with Firebase and a web admin panel.",
     "featured": false,
     "stack": [
       "Flutter",
@@ -687,7 +687,7 @@
   {
     "slug": "meal-recommendation-ai",
     "name": "Meal Recommendation AI",
-    "tagline": "Flutter app that recommends meals from user preferences using Gemini AI.",
+    "tagline": "Personalized meal suggestions powered by Gemini AI.",
     "featured": false,
     "stack": [
       "Flutter",
