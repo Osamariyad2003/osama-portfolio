@@ -31,6 +31,7 @@ function Hero() {
             </span>
           </span>
         ))}
+        <span className="hero__caret" aria-hidden="true" />
       </h1>
       <p className="hero__sub">
         I&apos;m a Computer Engineering graduate from Jordan University of Science and Technology,

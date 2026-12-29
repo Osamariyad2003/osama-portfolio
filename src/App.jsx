@@ -3,6 +3,8 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 import { PortfolioInteractiveContext } from "./context/PortfolioInteractiveContext.js";
 import useScrollReveal from "./hooks/useScrollReveal.js";
+import useMicroInteractions from "./hooks/useMicroInteractions.js";
+import RouteProgress from "./components/RouteProgress.jsx";
 import Rail from "./components/Rail.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
@@ -22,6 +24,7 @@ import NotFound from "./pages/NotFound.jsx";
 function App() {
   const location = useLocation();
   useScrollReveal(location.pathname);
+  useMicroInteractions();
 
   const isHome = location.pathname === "/";
   const isProjectDetail = /^\/projects\/[^/]+\/?$/.test(location.pathname);
@@ -71,6 +74,7 @@ function App() {
 
   return (
     <PortfolioInteractiveContext.Provider value={interactiveValue}>
+      <RouteProgress />
       <div className="grain" aria-hidden="true" />
       <SpaceCanvas />
       <LineFollower />

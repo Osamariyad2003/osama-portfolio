@@ -24,7 +24,18 @@
   bottom: 6px;
   left: 135.5px;
   width: 1px;
-  background: var(--border-strong);
+  background: linear-gradient(180deg, var(--accent), var(--border-strong) 60%);
+  transform-origin: top center;
+  transition: transform 1.4s var(--ease-out) 0.25s;
+}
+
+/* Timeline line draws downward when the section reveals */
+.experience-education.sr-item .timeline-list::before {
+  transform: scaleY(0);
+}
+
+.experience-education.sr-in .timeline-list::before {
+  transform: scaleY(1);
 }
 
 .timeline-row {
@@ -50,6 +61,38 @@
   border-radius: 50%;
   background: var(--bg);
   border: 1px solid var(--accent);
+  transition:
+    background 0.4s ease,
+    transform 0.3s var(--ease-out);
+}
+
+.timeline-row.sr-in .timeline-row__marker {
+  background: var(--accent);
+  animation: markerPulse 2.6s ease-out 0.9s infinite;
+}
+
+.timeline-row:hover .timeline-row__marker {
+  transform: scale(1.4);
+}
+
+@keyframes markerPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(43, 76, 240, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(43, 76, 240, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(43, 76, 240, 0);
+  }
+}
+
+.timeline-row__title {
+  transition: color 0.2s ease;
+}
+
+.timeline-row:hover .timeline-row__title {
+  color: var(--accent);
 }
 
 @media (max-width: 640px) {

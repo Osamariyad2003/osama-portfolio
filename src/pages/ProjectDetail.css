@@ -134,6 +134,7 @@
   border: none;
   background: none;
   cursor: zoom-in;
+  overflow: hidden;
 }
 
 .project-detail__screenshots img {
@@ -142,7 +143,14 @@
   display: block;
   border: 1px solid var(--border-strong);
   background: color-mix(in srgb, var(--fg) 3%, var(--bg));
-  transition: opacity 0.15s ease, border-color 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.5s var(--ease-out);
+}
+
+.project-detail__screenshot-btn:hover img {
+  transform: scale(1.04);
 }
 
 .project-detail__screenshot-fallback {
@@ -178,6 +186,27 @@
   padding: 48px;
   background: rgba(0, 0, 0, 0.9);
   cursor: zoom-out;
+  animation: lightboxFade 0.25s ease;
+}
+
+@keyframes lightboxFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightboxZoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .project-detail__lightbox-img {
@@ -186,6 +215,7 @@
   object-fit: contain;
   border: 1px solid var(--border-strong);
   cursor: default;
+  animation: lightboxZoom 0.35s var(--ease-out);
 }
 
 .project-detail__lightbox-close {

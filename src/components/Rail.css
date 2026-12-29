@@ -79,7 +79,8 @@
   transition:
     border-color 0.2s var(--ease),
     color 0.2s var(--ease),
-    background 0.2s var(--ease);
+    background 0.2s var(--ease),
+    translate 0.3s var(--ease-out);
 }
 
 .rail__tool-btn:hover {
@@ -111,14 +112,31 @@
   padding: 8px 0;
   text-decoration: none;
   color: var(--fg-muted);
+  transition: color 0.2s ease;
+}
+
+/* Animated accent indicator that slides in on hover / active link */
+.rail__nav a::before {
+  content: "";
+  align-self: center;
+  width: 0;
+  height: 1px;
+  margin-right: -12px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(43, 76, 240, 0.8);
   transition:
-    color 0.2s ease,
-    transform 0.25s var(--ease);
+    width 0.3s var(--ease-out),
+    margin-right 0.3s var(--ease-out);
+}
+
+.rail__nav a:hover::before,
+.rail__nav a.active::before {
+  width: 18px;
+  margin-right: 0;
 }
 
 .rail__nav a:hover {
   color: var(--fg);
-  transform: translateX(4px);
 }
 
 .rail__nav a.active {

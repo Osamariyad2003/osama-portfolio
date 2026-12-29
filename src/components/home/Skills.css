@@ -22,12 +22,42 @@
   padding: 6px 12px;
   border: 1px solid var(--border-strong);
   color: var(--fg-muted);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  cursor: default;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.2s ease,
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s ease;
 }
 
 .skills__items li:hover {
   border-color: var(--accent);
   color: var(--fg);
+  background: rgba(43, 76, 240, 0.1);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px -10px rgba(43, 76, 240, 0.8);
+}
+
+/* Chips pop in one-by-one when their group scrolls into view */
+.skills__group.sr-item:not(.sr-in) .skills__items li {
+  opacity: 0;
+}
+
+.skills__group.sr-in .skills__items li {
+  animation: chipIn 0.5s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 180ms);
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (max-width: 640px) {
