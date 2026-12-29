@@ -2,7 +2,7 @@
   {
     "slug": "waseet",
     "name": "Waseet — وسيط",
-    "tagline": "PayPal escrow with AI-assisted verification and secure payouts.",
+    "tagline": "AI escrow.",
     "featured": true,
     "stack": [
       "FastAPI",
@@ -69,7 +69,7 @@
   {
     "slug": "mizan",
     "name": "Mizan — ميزان",
-    "tagline": "Arabic legal research with cited answers and case analysis.",
+    "tagline": "Legal research.",
     "featured": true,
     "stack": [
       "Python 3.12",
@@ -129,7 +129,7 @@
   {
     "slug": "codebuster",
     "name": "CodeBuster",
-    "tagline": "AI-powered reviews that catch issues in pull requests.",
+    "tagline": "AI code reviews.",
     "featured": true,
     "stack": [
       "Flask",
@@ -185,7 +185,7 @@
   {
     "slug": "taskopia",
     "name": "Taskopia",
-    "tagline": "A task planner where progress builds your 3D city.",
+    "tagline": "Gamified productivity.",
     "featured": true,
     "stack": [
       "React 19",
@@ -232,7 +232,7 @@
   {
     "slug": "sakina",
     "name": "Sakina — سكينة",
-    "tagline": "Arabic mental wellness app for young people in Jordan.",
+    "tagline": "Mental wellness.",
     "featured": true,
     "stack": [
       "React Native",
@@ -286,7 +286,7 @@
   {
     "slug": "nexushr",
     "name": "NexusHR",
-    "tagline": "HR platform for people, payroll, hiring, and attendance.",
+    "tagline": "HR management.",
     "featured": true,
     "stack": [
       "React 18",
@@ -341,7 +341,7 @@
   {
     "slug": "souq",
     "name": "Souq Connect",
-    "tagline": "Odoo cash-on-delivery accounting for MENA retailers.",
+    "tagline": "MENA retail accounting.",
     "featured": true,
     "stack": [
       "Odoo 18",
@@ -384,7 +384,7 @@
   {
     "slug": "demitasse",
     "name": "Démitasse — Coffee House",
-    "tagline": "Odoo module for coffee operations, from roasting to loyalty.",
+    "tagline": "Coffee shop management.",
     "featured": true,
     "stack": [
       "Odoo 18",
@@ -447,7 +447,7 @@
   {
     "slug": "medjust",
     "name": "MedJust",
-    "tagline": "Study tools and campus resources for medical students.",
+    "tagline": "Medical study companion.",
     "featured": false,
     "stack": [
       "Flutter",
@@ -485,7 +485,7 @@
   {
     "slug": "travler",
     "name": "Travler",
-    "tagline": "A privacy-friendly travel planner with an interactive map.",
+    "tagline": "Travel planning.",
     "featured": true,
     "stack": [
       "Next.js 14",
@@ -526,7 +526,7 @@
   {
     "slug": "spatial-3d-file-explorer",
     "name": "Spatial 3D File Explorer",
-    "tagline": "Explore your workspace as an interactive 3D graph.",
+    "tagline": "3D workspace explorer.",
     "featured": true,
     "stack": [
       "TypeScript",
@@ -559,7 +559,7 @@
   {
     "slug": "student-learning-workspace",
     "name": "SLW — Student Learning Workspace",
-    "tagline": "Linked notes, flashcards, and study tracking for coursework.",
+    "tagline": "Student learning workspace.",
     "featured": false,
     "stack": [
       "Next.js 14",
@@ -601,7 +601,7 @@
   {
     "slug": "prime-cinema",
     "name": "Prime Cinema",
-    "tagline": "Cinema ticket booking with an admin management panel.",
+    "tagline": "Cinema booking.",
     "featured": false,
     "stack": [
       "React 19",
@@ -649,7 +649,7 @@
   {
     "slug": "ulmo-ecommerce",
     "name": "Ulmo E-Commerce",
-    "tagline": "Flutter storefront with Firebase and a web admin panel.",
+    "tagline": "Flutter e-commerce.",
     "featured": false,
     "stack": [
       "Flutter",
@@ -687,7 +687,7 @@
   {
     "slug": "meal-recommendation-ai",
     "name": "Meal Recommendation AI",
-    "tagline": "Personalized meal suggestions powered by Gemini AI.",
+    "tagline": "AI meal recommendations.",
     "featured": false,
     "stack": [
       "Flutter",
