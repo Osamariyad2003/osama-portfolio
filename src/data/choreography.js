@@ -16,6 +16,7 @@ export const PROJECT_META = {
   "prime-cinema": { category: "Seat-Map Booking + Admin API" },
   "ulmo-ecommerce": { category: "6-Platform Flutter Commerce" },
   "meal-recommendation-ai": { category: "Flutter + Gemini Dietary Engine" },
+  circuitbay: { category: "Full-Stack PC Hardware E-Commerce" },
 };
 
 export const ASK_SUGGESTIONS = [

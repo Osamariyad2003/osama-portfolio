@@ -36,7 +36,10 @@ function Rail({ isHome = true, isProjectDetail = false }) {
   return (
     <aside className={railClasses}>
       <div className="rail__inner">
-        <p className="mono rail__marker">PORTFOLIO / JO · 2026</p>
+        <p className="mono rail__marker">
+          <span className="rail__status-dot" aria-hidden="true" />
+          PORTFOLIO / JO · 2026
+        </p>
 
         <div className="rail__intro">
           <p className="rail__name">
@@ -44,7 +47,10 @@ function Rail({ isHome = true, isProjectDetail = false }) {
               OSAMA RIYAD
             </Link>
           </p>
-          <p className="rail__role">Software Engineer</p>
+          <p className="rail__role">
+            Software Engineer
+            <span className="rail__role-cursor" aria-hidden="true" />
+          </p>
           <p className="rail__pitch">
             I build reliable software systems and developer tools.
           </p>
