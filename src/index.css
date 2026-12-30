@@ -188,12 +188,12 @@ button {
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.72;
+  opacity: 0.95;
   transition: opacity 0.8s ease;
 }
 
 body.deep .space-canvas {
-  opacity: 0.34;
+  opacity: 0.65;
 }
 
 /* Scroll-Reveal Progressive Enhancement */

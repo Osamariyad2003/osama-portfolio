@@ -15,9 +15,9 @@
     "github": "https://github.com/Osamariyad2003/codebuster",
     "demo": null,
     "video": "https://youtu.be/C1yJe_QViqE",
-    "overview": "CodeBuster runs an automated first pass over pull requests — correctness, style, and security — so human reviewers can focus on design and intent instead of catching typos and obvious bugs.",
-    "problem": "Reviewer time is scarce, and a lot of it goes to catching issues a tool could catch faster: unhandled errors, obvious security smells, inconsistent style. That crowds out the higher-value parts of review.",
-    "architecture": "A Flask API receives GitHub webhook events and enqueues review jobs onto Celery workers backed by Redis. Each job runs static analysis plus an LLM review pass, and results are posted back as PR comments and rendered in a React dashboard.",
+    "overview": "CodeBuster runs an automated first pass over pull requests — correctness, style, and security — so human reviewers can focus on design and intent instead of.",
+    "problem": "Reviewer time is scarce, and a lot of it goes to catching issues a tool could catch faster: unhandled errors, obvious security.",
+    "architecture": "A Flask API receives GitHub webhook events and enqueues review jobs onto Celery workers backed by Redis.",
     "features": [
       "Automated review comments posted directly on GitHub PRs",
       "Async job queue (Celery + Redis) so review doesn't block the webhook",
@@ -52,8 +52,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/codebuster/main/docs/screenshots/25_issue_remediation_agent.png",
       "https://raw.githubusercontent.com/Osamariyad2003/codebuster/main/docs/screenshots/26_issue_xss_ast_view.png"
     ],
-    "challenges": "Keeping review latency low under bursty webhook traffic required tuning Celery concurrency and adding backpressure so a large PR didn't starve smaller ones in the queue.",
-    "learned": "How to design an async pipeline where a slow LLM call doesn't block the fast path, and how to make queue depth and worker health visible instead of invisible."
+    "challenges": "Keeping review latency low under bursty webhook traffic required tuning Celery concurrency and adding backpressure so a large PR didn't starve smaller.",
+    "learned": "How to design an async pipeline where a slow LLM call doesn't block the fast path, and how to make queue depth."
   },
   {
     "slug": "mizan",
@@ -75,30 +75,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/Mizan",
     "demo": null,
-    "overview": "Mizan (ميزان, \"balance/scale\") is an Arabic-first legal Retrieval-Augmented Generation platform covering Jordanian national legislation and international law. It spans three workflows: ask a legal question and get a cited answer, browse 18 thematic sections and a laws library, or hand it a case narrative and have it split the story into separate legal issues and analyse each one. Built local-first — extraction, chunking, embedding, BM25 search and cross-encoder reranking all run on-device with no API key and no network; a hosted model (Gemini 3.8 Flash or Claude Opus 5) is called only to write the final cited answer. A FastAPI backend serves the pipeline over SSE to a Next.js 15 App Router frontend with full RTL support.",
-    "problem": "Generic RAG fails on Arabic legal corpora on every axis: token-window chunking severs articles from their numbers, legal-database PDF exports arrive with reversed word order, glued glyphs and font corruption, and dense embeddings alone miss exact article identifiers and legal phrasing. There is a second, harder problem behind the first: someone with an actual legal problem does not have a legal question, they have a story. \"I worked two years, was dismissed without notice, and am owed two months\" is three distinct issues answered by three different articles, and one retrieval over the whole paragraph averages them into a vector that finds none of them. And in law, a fluent guess is worse than no answer, because it is indistinguishable from a real one.",
-    "architecture": "Documents (PDF, Word, Markdown, text, HTML, CSV) pass through Arabic-aware layout extraction and PDF defect repair, then an article-aware chunker that detects headings in Arabic (المادة) and international styles (Article 1, Art. 5 bis, Section 12, § 4) and emits one labelled chunk per article. Chunks are indexed into a local float32 vector store using BAAI/bge-m3 alongside a BM25 index with Arabic normalisation. Queries run dense cosine and lexical BM25 in parallel, fuse by Reciprocal Rank Fusion, deduplicate via MMR, and are rescored by an INT8-quantised bge-reranker-v2-m3 cross-encoder before filling a 4,000-token context budget. Case analysis adds a three-stage pipeline — intake turns a narrative into structured facts and issues phrased in the corpus's own vocabulary, each issue is retrieved and analysed against the statutes governing its domain, and the results are assembled into one position that also names missing facts and laws absent from the index. FastAPI exposes /search, /ask, /ask/stream, /case, /case/stream, /chunks, /sources and /stats, streaming over SSE to a Next.js 15 + TypeScript + Tailwind v4 frontend.",
+    "overview": "Mizan (ميزان, \"balance/scale\") is an Arabic-first legal Retrieval-Augmented Generation platform covering Jordanian national legislation and international law.",
+    "problem": "Generic RAG fails on Arabic legal corpora on every axis: token-window chunking severs articles from their numbers, legal-database PDF exports arrive with.",
+    "architecture": "Documents (PDF, Word, Markdown, text, HTML, CSV) pass through Arabic-aware layout extraction and PDF defect repair, then an article-aware chunker that detects headings in Arabic (المادة).",
     "features": [
-      "Case analysis that decomposes a narrative into separate legal issues, retrieves per issue, and reports missing facts and corpus gaps instead of guessing",
-      "Cited answers with interactive [n] citation badges that scroll to and highlight the source article",
-      "Evidence cards showing each candidate's law, article, page, and semantic / keyword / rerank score breakdown",
-      "18 thematic legal sections (13 Jordanian, 5 international) plus a browsable laws library",
-      "Article-level chunking with sequence-aware heading detection, verified against real article counts (131 Constitution, 1,449 Civil Code)",
-      "Multilingual heading detection covering Arabic المادة and international Article / Art. bis / Section / Rule / § forms, with Preamble blocks labelled",
-      "International corpus — UN Charter, UDHR, ICCPR, CISG, VCLT, Rome Statute, UNCLOS and more — with sidecar manifests carrying jurisdiction, instrument type, language and binding status",
-      "Filtering by jurisdiction, instrument type and language, with prompts that distinguish binding treaties from declarations and national statutes",
-      "Cross-lingual BM25 query expansion mapping treaty acronyms (VCLT, CISG, ICCPR, UNCLOS) and Arabic ↔ English legal terms",
-      "Automated Arabic PDF defect repair for glued words, reversed word-order exports and font glyph corruption",
-      "Custom legal Arabic normaliser that folds hamza/madda and ta marbuta, strips diacritics and fused prefixes, and deliberately preserves root و and negations like لا",
-      "Hybrid dense + BM25 retrieval fused by Reciprocal Rank Fusion, deduplicated by MMR",
-      "Local INT8-quantised cross-encoder reranker: 5x faster on CPU at identical quality",
-      "Offset-tracked structural citations resolving to exact character positions, filenames and page numbers",
-      "Strict refusal guardrails — thin retrieval is reported as having no basis in the indexed laws rather than answered from model memory",
-      "Direct search mode that queries the corpus with zero LLM tokens and no API key",
-      "Pluggable providers (Gemini 3.8 Flash / Vertex AI, Claude Opus 5) with prompt caching, switchable without re-indexing",
-      "Local-first: indexing, embedding, search and reranking need no network or API key; graceful degradation to BM25-only",
-      "LLM-as-judge evaluation scoring context relevance, groundedness and answer relevance, with an independent judge model option",
-      "Evaluation harness over 49 Jordanian and 11 international test questions, plus 250+ tests running in ~2s with no network or model weights"
+      "Case analysis that decomposes a narrative into separate legal issues, retrieves per…",
+      "Cited answers with interactive [n] citation badges that scroll to and highlight…",
+      "Evidence cards showing each candidate's law, article, page, and semantic / keyword…",
+      "18 thematic legal sections (13 Jordanian, 5 international) plus a browsable laws…"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/01_home.png",
@@ -112,8 +96,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/09_case_international_top.png",
       "https://raw.githubusercontent.com/Osamariyad2003/Mizan/main/docs/screenshots/10_case_international_results.png"
     ],
-    "challenges": "Two problems dominated. Extracting usable Arabic text from legacy legal-database PDFs meant handling exports that dumped every article heading at the top of a page with the bodies below, reversed each line's word order, and substituted raw glyph codes for letters — rebuilt with layout-mode extraction that keeps headings above their own text while taking cleaner letters from plain extraction, plus a descrambling table and Unicode repair passes. The second was measurement: recall@5 rewards big chunks, so per-article chunking initially looked worse than page windows (65% vs 80%) until retrieval was compared at equal context rather than equal k, where it wins at every budget (84% vs 69% at 4,000 tokens). Fusing dense and lexical scores also had to move to rank-based RRF, since cosine similarity and BM25 are not on comparable scales.",
-    "learned": "Chunking and retrieval precision move answer quality far more than the generator does: moving from 1,200-token page windows to labelled article-level chunks and a local INT8 cross-encoder took first-rank accuracy from 43% to 80% on the same test set, without changing the model. Equally important was learning to measure the right thing — and to design refusal as a feature, so the system names the facts it is missing and the laws it does not hold rather than producing a confident paragraph about a statute it has never seen."
+    "challenges": "Two problems dominated.",
+    "learned": "Chunking and retrieval precision move answer quality far more than the generator does: moving from 1,200-token page windows to labelled article-level chunks."
   },
   {
     "slug": "travler",
@@ -131,16 +115,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/travler",
     "demo": "https://travler-gamma.vercel.app",
-    "overview": "Travler is an open-source travel planning app for budget-conscious travelers — it surfaces free/cheap activities, affordable food, public transit, walking routes, and crowd-sourced safety info on an interactive map, without relying on paid map APIs.",
-    "problem": "Most trip-planning tools assume a travel budget and lean on paid mapping/places APIs that get expensive fast, while also hoovering up user location data. Budget travelers need the opposite: free data sources, offline-friendly routing, and privacy by default.",
-    "architecture": "A Next.js 14 App Router frontend renders an interactive 2D map with Leaflet over OpenStreetMap data (no paid map API), with OSRM handling walking-route optimization for distance/time/difficulty. Firebase provides auth and Firestore for community-submitted spots, with an admin verification dashboard to keep submissions trustworthy. Deployed on Vercel.",
+    "overview": "Travler is an open-source travel planning app for budget-conscious travelers — it surfaces free/cheap activities, affordable food, public transit, walking routes, and crowd-sourced safety info on.",
+    "problem": "Most trip-planning tools assume a travel budget and lean on paid mapping/places APIs that get expensive fast, while also hoovering up user.",
+    "architecture": "A Next.js 14 App Router frontend renders an interactive 2D map with Leaflet over OpenStreetMap data (no paid map API), with OSRM handling walking-route optimization for.",
     "features": [
       "Interactive map with real-time city data pulled from OpenStreetMap",
       "Budget filters — free activities, water refills, markets, hostels",
       "Optimized walking routes with distance, time, and difficulty",
-      "Crowd-sourced safety warnings and scam alerts, with admin verification",
-      "Trip templates for common budget itineraries",
-      "Zero third-party tracking; location data stays local"
+      "Crowd-sourced safety warnings and scam alerts, with admin verification"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/travler/main/screenshots/01-landing-page.png",
@@ -153,13 +135,13 @@
       "https://raw.githubusercontent.com/Osamariyad2003/travler/main/screenshots/08-travel-orbit-desktop.png",
       "https://raw.githubusercontent.com/Osamariyad2003/travler/main/screenshots/08-travel-orbit-mobile.png"
     ],
-    "challenges": "Building useful routing and city-data features entirely on free, community-maintained data sources (OSM/OSRM) instead of a paid maps API meant handling gaps and inconsistencies in that data gracefully, rather than trusting a clean commercial API response.",
-    "learned": "You can ship a genuinely useful, map-heavy product on free infrastructure if you design around the data's rough edges from the start — and that privacy-by-default is a real feature, not just a compliance checkbox."
+    "challenges": "Building useful routing and city-data features entirely on free, community-maintained data sources (OSM/OSRM) instead of a paid maps API meant handling gaps.",
+    "learned": "You can ship a genuinely useful, map-heavy product on free infrastructure if you design around the data's rough edges from the start."
   },
   {
     "slug": "circuitbay",
     "name": "CircuitBay",
-    "tagline": "Bilingual PC hardware e-commerce platform with an interactive PC Builder, spec comparison, and admin analytics.",
+    "tagline": "PC hardware e-commerce platform with an interactive PC Builder, spec comparison, and admin analytics.",
     "featured": true,
     "stack": [
       "Next.js 16",
@@ -173,18 +155,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/CircuitBay",
     "demo": null,
-    "overview": "CircuitBay is a full-stack, bilingual (English / Arabic RTL) PC hardware and electronics e-commerce platform built with a Clean Architecture ASP.NET Core API and a modern Next.js 16 + TypeScript storefront. It brings together catalog browsing, deals, bundles, an interactive PC Builder, side-by-side spec comparison, financing, quotes, cart/checkout, and a full admin portal for products, orders, inventory, and analytics.",
-    "problem": "PC hardware storefronts require more than a generic product grid — builders need to compare dense technical specs side by side, assemble compatible rigs in a dedicated PC Builder, request custom quotes or financing, and browse naturally in both English and Arabic RTL, all backed by reliable inventory and order management.",
-    "architecture": "A decoupled monorepo pairing an ASP.NET Core Clean Architecture backend (`CircuitBay.Api`, `CircuitBay.Application`, `CircuitBay.Domain`, `CircuitBay.Infrastructure`) containerized with Docker and backed by PostgreSQL, with a Next.js 16 / React 19 / TypeScript frontend styled with Tailwind CSS v4. State across cart, wishlist, compare, recently viewed items, addresses, and auth is managed with Zustand. The API exposes controllers for products, categories, brands, bundles, search, PC Builder, cart, orders, quotes, financing, alerts, inquiries, webhooks, and admin product operations, fronted by global exception-handling middleware.",
+    "overview": "CircuitBay is a full-stack PC hardware and electronics e-commerce platform built with a Clean Architecture ASP.NET Core API and a modern Next.js 16 + TypeScript storefront.",
+    "problem": "PC hardware storefronts require more than a generic product grid — builders need to compare dense technical specs side by side, assemble.",
+    "architecture": "A decoupled monorepo pairing an ASP.NET Core Clean Architecture backend (`CircuitBay.Api`, `CircuitBay.Application`, `CircuitBay.Domain`, `CircuitBay.Infrastructure`) containerized with Docker and backed by PostgreSQL, with a Next.js 16 /.",
     "features": [
       "Interactive PC Builder workflow for assembling and managing custom builds",
       "Side-by-side hardware comparison table for evaluating specs before purchase",
-      "Full bilingual English and Arabic (RTL) storefront experience",
       "Catalog browsing with deals, bundles, search, wishlist, and recently viewed tracking",
-      "Complete cart, checkout, order history, quote requests, financing, and stock alerts",
-      "Admin portal covering dashboard KPIs, products, orders, inventory, and Recharts analytics",
-      "Clean Architecture ASP.NET Core API with Docker support and global exception handling",
-      "Dedicated info and support pages (about, contact, FAQ, shipping, returns)"
+      "Complete cart, checkout, order history, quote requests, financing, and stock alerts"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/01_home.png",
@@ -197,7 +175,6 @@
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/06_compare_filled.png",
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/07_cart.png",
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/07_cart_filled.png",
-      "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/15_home_arabic_rtl.png",
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/16_product_detail.png",
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/17_product_gpu_detail.png",
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/18_admin_dashboard.png",
@@ -206,8 +183,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/21_admin_inventory.png",
       "https://raw.githubusercontent.com/Osamariyad2003/CircuitBay/main/screenshots/22_admin_analytics.png"
     ],
-    "challenges": "Keeping a large bilingual storefront (products, deals, PC Builder, compare, cart, quotes, and admin dashboards) responsive and consistent across both English LTR and Arabic RTL required strict i18n configuration and clean separation between the Zustand client stores and the ASP.NET Core API layer.",
-    "learned": "Pairing a layered .NET Clean Architecture backend with typed Next.js API clients and focused Zustand stores makes it much easier to scale a feature-rich commerce domain without coupling UI components to backend DTOs."
+    "challenges": "Keeping a large e-commerce storefront (products, deals, PC Builder, compare, cart, quotes, and admin dashboards) responsive and consistent required clean separation between.",
+    "learned": "Pairing a layered .NET Clean Architecture backend with typed Next.js API clients and focused Zustand stores makes it much easier to scale."
   },
   {
     "slug": "souq",
@@ -223,17 +200,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/Souq",
     "demo": null,
-    "overview": "Souq Connect is an Odoo 18 addon built for MENA retail/distribution businesses where cash-on-delivery is the norm. Its core idea: cash doesn't arrive when the invoice is validated — it arrives days later, carried by a driver. Every cash movement generates balanced double-entry journal entries instead of a cosmetic status flag.",
-    "problem": "COD-heavy retail markets need accounting that tracks cash from driver custody through settlement, multi-branch stock movement, and compliance (ZATCA-style e-invoicing) — most off-the-shelf ERP setups treat COD as an afterthought and let the books drift out of sync with reality.",
-    "architecture": "A single cohesive Odoo addon (collapsed down from an original 5-module design) models the full order-to-ledger workflow: pending COD orders move through driver collection to a settled state only via confirmed settlements, with database constraints and record rules preventing illegal state transitions or double-settlement. Branch-scoped clearing accounts hold cash in transit, role-based access (Driver/Cashier/Accountant/Manager) constrains who can touch what, and bilingual Arabic/English RTL reports render through Odoo's QWeb engine.",
+    "overview": "Souq Connect is an Odoo 18 addon built for MENA retail/distribution businesses where cash-on-delivery is the norm.",
+    "problem": "COD-heavy retail markets need accounting that tracks cash from driver custody through settlement, multi-branch stock movement, and compliance (ZATCA-style e-invoicing) — most.",
+    "architecture": "A single cohesive Odoo addon (collapsed down from an original 5-module design) models the full order-to-ledger workflow: pending COD orders move through driver collection to a.",
     "features": [
       "Branch-scoped COD accounting with clearing accounts for delayed cash receipt",
       "Driver cash custody tracking and settlement workflows, with double-settlement guards",
       "Configurable COD surcharge (fixed or percentage)",
-      "Multi-branch stock visibility and inter-branch transfers with in-transit states",
-      "Role-based access control: Driver, Cashier, Accountant, Manager groups",
-      "ZATCA-style e-invoicing with TLV/QR encoding",
-      "Bilingual Arabic/English RTL report generation"
+      "Multi-branch stock visibility and inter-branch transfers with in-transit states"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/Souq/main/screenshots/01_branch_config.png",
@@ -249,8 +223,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/Souq/main/screenshots/11_settlement_detail.png",
       "https://raw.githubusercontent.com/Osamariyad2003/Souq/main/screenshots/12_user_access_rights.png"
     ],
-    "challenges": "Enforcing real double-entry accounting integrity when cash flow lags invoice validation by days, without letting a driver settle the same collection twice — that meant settlement confirmation gates, per-driver record rules, and constraints that make illegal state transitions structurally impossible rather than just discouraged in the UI.",
-    "learned": "Modeling money movement as real ledger entries — not status flags — is what makes an accounting feature trustworthy; and Odoo's ORM plus QWeb made it possible to ship ZATCA-compliant bilingual invoicing without hand-rolling a templating layer."
+    "challenges": "Enforcing real double-entry accounting integrity when cash flow lags invoice validation by days, without letting a driver settle the same collection twice.",
+    "learned": "Modeling money movement as real ledger entries — not status flags — is what makes an accounting feature trustworthy; and Odoo's ORM."
   },
   {
     "slug": "waseet",
@@ -270,20 +244,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/waseet",
     "demo": null,
-    "overview": "Waseet (وسيط, \"mediator\") is an AI-mediated escrow platform built on PayPal rails for the PayPal AI Hackathon. When a buyer funds a deal, the platform captures and holds the funds in escrow. An LLM verifier inspects the seller's deliverable against testable acceptance criteria agreed upon by both parties, and a deterministic Python policy — never the LLM itself — decides whether that judgment is permitted to disburse funds. If confidence clears the threshold with zero failed criteria and no contest, funds auto-release to the seller; any anomaly, low confidence score, or buyer objection routes into dispute where funds remain securely held for human resolution.",
-    "problem": "Escrow is fundamentally a trust product burdened by a human arbiter bottleneck: verifying digital deliverables takes time, creating delays and high operational costs. However, giving autonomous AI agents direct custody or disbursement power over money is reckless and vulnerable to prompt injection, hallucinations, and non-deterministic behavior. The core engineering challenge is enabling an agent to inspect work and recommend settlement, while guaranteeing through deterministic guardrails and immutable spend mandates that an agent can never misdirect or overspend funds.",
-    "architecture": "A clean, inward-pointing architecture built with FastAPI and PostgreSQL on the backend, paired with two independent Next.js 15 / TypeScript frontends (an Escrow client for buyers and sellers, and an Admin operations portal for dispute reviewers) supporting full English and Arabic (RTL). The backend domain layer cleanly isolates the state machine, decision policy, and spend mandates from HTTP and DB concerns. AI evaluation runs via pluggable Anthropic Claude or Google Gemini providers with strictly read-only tools (read_deal, read_criteria, read_deliverable). Outbound payments are governed by immutable spend mandates minted from deal parameters, preventing redirection. Deliverables are fetched via an SSRF-safe client restricting IP ranges and redirect hops, while PayPal webhooks enforce idempotent event handling backed by unique DB indexes and an append-only audit trail.",
+    "overview": "Waseet (وسيط, \"mediator\") is an AI-mediated escrow platform built on PayPal rails for the PayPal AI Hackathon.",
+    "problem": "Escrow is fundamentally a trust product burdened by a human arbiter bottleneck: verifying digital deliverables takes time, creating delays and high operational.",
+    "architecture": "A clean, inward-pointing architecture built with FastAPI and PostgreSQL on the backend, paired with two independent Next.js 15 / TypeScript frontends (an Escrow client for buyers.",
     "features": [
-      "AI-drafted acceptance criteria generated from natural language deal descriptions, cryptographically locked with a SHA-256 checklist fingerprint",
-      "Strict 'Decide, Don't Disburse' guardrail where AI agents possess only read-only evaluation tools and zero settlement authority",
-      "Deterministic confidence gate requiring a verified pass at or above 0.8 confidence with no failed criteria to trigger auto-release",
-      "Spend mandate validation pinning maximum payout to captured value and recipient strictly to the authenticated seller",
-      "Prompt injection resistance with server-side reconciliation discarding hallucinations and downgrading contradictory passes",
-      "SSRF-protected deliverable fetching that blocks private/loopback/cloud-metadata IPs, enforces download caps, and limits redirect hops",
-      "Two independent Next.js frontends (Buyer/Seller Escrow client and Reviewer Admin portal) with bilingual English and Arabic RTL support",
-      "Append-only PostgreSQL audit trail recording every state transition, reasoning trace, and PayPal capture/payout reference",
-      "Deterministic PayPal idempotency keys and unique event indexes guaranteeing webhook replay protection",
-      "Human dispute resolution workflows with complete AI reasoning inspection for refunds, releases, or split settlements"
+      "AI-drafted acceptance criteria generated from natural language deal descriptions, cryptographically locked with…",
+      "Strict 'Decide, Don't Disburse' guardrail where AI agents possess only read-only evaluation…",
+      "Deterministic confidence gate requiring a verified pass at or above 0.8 confidence…",
+      "Spend mandate validation pinning maximum payout to captured value and recipient strictly…"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/waseet/main/screenshots/11-landing-hero.jpg",
@@ -316,8 +284,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/waseet/main/screenshots/24-mobile-home.jpg",
       "https://raw.githubusercontent.com/Osamariyad2003/waseet/main/screenshots/13-login-page.jpg"
     ],
-    "challenges": "Letting an LLM near money required designing defense-in-depth where no single model failure could cause a financial loss. If a malicious deliverable contains prompt injections attempting to redirect payouts or spoof positive evaluations, the spend mandate and server-side reconciliation ensure the payout recipient and amount cannot change, and fabricated criteria IDs are discarded. In addition, handling asynchronous PayPal webhooks required deterministic idempotency keys and row-level locks in PostgreSQL to eliminate race conditions and prevent double-spending on duplicate delivery.",
-    "learned": "AI agents should be treated as advisory specialists rather than autonomous executors when critical assets or money are at stake. Decoupling the reasoning layer (LLM inspection) from the decision and execution layer (pure deterministic Python policy + database transaction) provides mathematically verifiable security while retaining the speed and convenience of AI automation."
+    "challenges": "Letting an LLM near money required designing defense-in-depth where no single model failure could cause a financial loss.",
+    "learned": "AI agents should be treated as advisory specialists rather than autonomous executors when critical assets or money are at stake."
   },
   {
     "slug": "taskopia",
@@ -335,19 +303,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/Taskopia",
     "demo": "https://taskopia-olive.vercel.app/",
-    "overview": "Taskopia is a local-first, gamified productivity workspace where every finished task or deep-focus session constructs a procedural 3D landmark inside a living personal city. Users organize work across board and table views, run deep-focus timers, sync pages and blocks from Notion, and explore their growing skyline in orbit, street-level walking, driveable car, or cinematic timeline recap modes.",
-    "problem": "Most task managers reward finished work with an empty list — checking items off erases the evidence of effort, making long-term progress feel invisible. Existing gamified timers typically stop at static 2D badges or single-tree counters without tying real task workflows, rich notes, and workspace organization to a persistent spatial world you can actually explore and customize.",
-    "architecture": "A local-first React 19 + TypeScript SPA powered by a custom procedural Three.js engine (`src/scene/`) and deployed on Vercel with serverless Notion OAuth and sync endpoints (`api/`). Application state runs through a typed React Context + `useReducer` store persisted locally with zero mandatory backend. The 3D engine deterministically synthesizes building meshes from task metadata (size, category, seed, custom styles) across themed districts (Downtown, Residential, Bistro, Botanical, Transit) using collision-free section plot placement and 2×2 superblock plazas for epic landmarks, complete with dynamic sky/lighting day-night cycles, street props, first-person walking, car physics/telemetry, shareable city codes, and serverless HMAC-signed Notion OAuth synchronization.",
+    "overview": "Taskopia is a local-first, gamified productivity workspace where every finished task or deep-focus session constructs a procedural 3D landmark inside a living personal city.",
+    "problem": "Most task managers reward finished work with an empty list — checking items off erases the evidence of effort, making long-term progress.",
+    "architecture": "A local-first React 19 + TypeScript SPA powered by a custom procedural Three.js engine (`src/scene/`) and deployed on Vercel with serverless Notion OAuth and sync endpoints.",
     "features": [
-      "Procedurally generated 3D city across themed districts with day/night lighting cycles and collision-free plot placement",
-      "Street-level exploration via first-person walking mode and a customizable driveable car with live speed and gear telemetry",
-      "Cinematic skyline panorama and week/month recap journey modes that replay city growth chronologically",
-      "Board and table task views with inline-editable pages, priorities, due dates, tags, checklists, notes, and a command palette",
-      "Deep-focus countdown timer that constructs landmarks upon session completion across 12 themed workspaces",
-      "3D building customizer for tuning colors, roof architectures, rooftop props, heights, signs, and plot relocation",
-      "Multi-city management plus shareable city visit tokens and join codes for exploring other skylines",
-      "Notion OAuth integration via Vercel serverless functions to sync databases, inspect pages inline, and turn Notion blocks into tasks",
-      "Analytics dashboard tracking level progression, seasonal themes, focus breakdowns, and estimated CO₂ offset equivalents"
+      "Procedurally generated 3D city across themed districts with day/night lighting cycles and…",
+      "Street-level exploration via first-person walking mode and a customizable driveable car with…",
+      "Cinematic skyline panorama and week/month recap journey modes that replay city growth…",
+      "Board and table task views with inline-editable pages, priorities, due dates, tags…"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/01-welcome-landing.png",
@@ -363,8 +326,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/11-social-cities.png",
       "https://raw.githubusercontent.com/Osamariyad2003/Taskopia/main/docs/screenshots/12-city-themes.png"
     ],
-    "challenges": "Keeping Three.js frame rates smooth as a city scales to dozens of procedural landmarks, street props, signs, and dynamic lights required switching heavy physical materials to tuned standard materials, deterministic geometry reuse, and cleanly decoupling imperative WebGL render-loop state (`SceneAPI`) from React UI re-renders.",
-    "learned": "Encoding task history spatially turns productivity data into something people genuinely want to revisit — and pairing a zero-latency local-first store with optional serverless OAuth proxies lets users start instantly without an account while still supporting rich integrations like Notion."
+    "challenges": "Keeping Three.js frame rates smooth as a city scales to dozens of procedural landmarks, street props, signs, and dynamic lights required switching.",
+    "learned": "Encoding task history spatially turns productivity data into something people genuinely want to revisit — and pairing a zero-latency local-first store with."
   },
   {
     "slug": "sakina",
@@ -381,19 +344,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/Sakina",
     "demo": null,
-    "overview": "Sakina (سكينة, \"tranquility\") is a React Native mental-health and emotional-wellbeing app built for young Arabic-speaking users in Jordan. Arabic/RTL is the source layout, not a translation layer, and the app brings mood tracking, journaling, guided exercises, community support, therapist booking, and an AI companion together in one place.",
-    "problem": "Most wellbeing apps are designed in English and adapted for Arabic afterwards, which breaks layout and weakens the tone of sensitive content. Young users in Jordan need mental-health support that reads naturally in their language, respects privacy, and points to real help when it matters.",
-    "architecture": "An Expo (dev client) + TypeScript app organized by feature: each module in `src/features/` owns its screens, components, state, services, models, and validation. A shared `core/` layer handles the API client, auth, error mapping, and secure/cached storage (expo-secure-store, MMKV), while `ui/` provides design tokens, a ThemeProvider, and primitives. Server state goes through TanStack Query, forms use react-hook-form, navigation is split into Auth, Onboarding, and main-tab stacks, and i18next provides Arabic and English resources.",
+    "overview": "Sakina (سكينة, \"tranquility\") is a React Native mental-health and emotional-wellbeing app built for young Arabic-speaking users in Jordan.",
+    "problem": "Most wellbeing apps are designed in English and adapted for Arabic afterwards, which breaks layout and weakens the tone of sensitive content.",
+    "architecture": "An Expo (dev client) + TypeScript app organized by feature: each module in `src/features/` owns its screens, components, state, services, models, and validation.",
     "features": [
       "Guided onboarding with goals, a baseline assessment, and explicit consent",
       "Mood check-ins with history, overview, and insights",
       "Private journaling with search and editing",
-      "Breathing/wellness exercises and stress-relief sessions with before/after check-ins",
-      "Sleep and hydration tracking with schedules and history",
-      "Community groups and threads for peer support",
-      "Therapist directory with appointment booking",
-      "AI therapy companion and a symptom checker",
-      "Safety and crisis-support screen, badges, and reminders"
+      "Breathing/wellness exercises and stress-relief sessions with before/after check-ins"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/Sakina/main/screenshots/01-onboarding-welcome.png",
@@ -417,8 +375,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/Sakina/main/screenshots/52-mood-history.png",
       "https://raw.githubusercontent.com/Osamariyad2003/Sakina/main/screenshots/97-workshops.png"
     ],
-    "challenges": "Treating Arabic/RTL as the default layout meant every primitive, icon direction, and animation had to be designed for right-to-left first, while still switching cleanly to English. Keeping more than a dozen feature modules consistent under one design system and data layer also required strict feature boundaries.",
-    "learned": "For a sensitive domain like mental health, tone, language, and privacy are product features in their own right. A feature-sliced structure with shared core and UI layers kept a large app manageable as modules kept being added."
+    "challenges": "Treating Arabic/RTL as the default layout meant every primitive, icon direction, and animation had to be designed for right-to-left first, while still.",
+    "learned": "For a sensitive domain like mental health, tone, language, and privacy are product features in their own right."
   },
   {
     "slug": "nexushr",
@@ -435,20 +393,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/NexusHR",
     "demo": null,
-    "overview": "NexusHR is the web client for a multi-tenant HR platform: employee records, time off, attendance, payroll runs, recruitment, documents, reporting and company settings in one workspace, with every screen gated by the signed-in user's role. It talks to a separate NexusHR API over a proxied REST surface plus a WebSocket channel for live notifications and messaging.",
-    "problem": "HR teams usually end up stitching together a spreadsheet for headcount, a form for leave, a separate tool for payroll, and email for approvals — which means no shared audit trail and no consistent answer to who is allowed to see or approve what. A single tenant-aware app with role-based access and an append-only audit log solves that.",
-    "architecture": "A React 18 + Vite SPA with no router: navigation is a single `activeTab` string in `App.jsx`, so heavy modules (Documents, Reports, Settings, Messages, Notifications) are code-split and lazy-loaded instead of route-split. State lives in two contexts — `AppContext` (session, current user, metrics, employees, leave, toasts, theme) and `InboxContext` (notifications and threads) — with no external state library. Server resources go through one generic `useResource(name)` hook over `/resources/*`, reused by 16 resources. The whole API client sits in `services/api.js`; Vite proxies `/api`, `/ws` and `/health` to the backend on :3080. Auth is a JWT kept in `localStorage` or `sessionStorage` depending on Remember Me, with the tenant domain sent as an `X-Tenant-Domain` header; a 401 ends the session while a 403 keeps it. Two interchangeable shells (V1 sidebar, V2 top nav) and the light/dark theme are remembered in `localStorage`.",
+    "overview": "NexusHR is the web client for a multi-tenant HR platform: employee records, time off, attendance, payroll runs, recruitment, documents, reporting and company settings in one workspace.",
+    "problem": "HR teams usually end up stitching together a spreadsheet for headcount, a form for leave, a separate tool for payroll, and email.",
+    "architecture": "A React 18 + Vite SPA with no router: navigation is a single `activeTab` string in `App.jsx`, so heavy modules (Documents, Reports, Settings, Messages, Notifications) are.",
     "features": [
       "Dashboard with headcount KPIs, attendance trends, department distribution and a pending-approval queue",
-      "Employee directory — searchable roster, card view, org chart, and full profiles with job, payroll and document tabs",
-      "Time off with live balance checking in the form and on the server, plus team and company approval queues",
-      "Attendance punch in/out against a server clock with a configurable grace window, team week grid and CSV export",
-      "Payroll runs with per-employee breakdown, deductions, payslips and segregation of duties",
-      "Recruitment — jobs, candidate roster and kanban board, configurable pipeline stages, CV upload",
-      "Eight reports (headcount, turnover, time off, pipeline, onboarding/offboarding, employee data) each with CSV export",
-      "Four roles — SUPER_ADMIN, HR_MANAGER, PEOPLE_MANAGER, EMPLOYEE — filtering navigation and re-checked on every tab change",
-      "Twelve settings modules including RBAC, Slack integration and Stripe subscription billing",
-      "Append-only audit trail, real-time notifications and messaging over WebSocket, keyboard shortcuts, light/dark themes"
+      "Employee directory — searchable roster, card view, org chart, and full profiles…",
+      "Time off with live balance checking in the form and on the…",
+      "Attendance punch in/out against a server clock with a configurable grace window…"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/NexusHR/main/screenshots/dashboard/01-dashboard-v1-hr.jpg",
@@ -472,8 +424,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/NexusHR/main/screenshots/documents/01-documents-folders.jpg",
       "https://raw.githubusercontent.com/Osamariyad2003/NexusHR/main/screenshots/layout/01-dashboard-v2-switcher-removed.jpg"
     ],
-    "challenges": "Keeping permissions honest across four roles meant enforcing them in three places — filtering the navigation, re-checking on every tab change, and relying on the server as the real gate — rather than trusting a hidden button. The same applied to segregation of duties: you cannot approve your own leave request or a payroll draft you generated. Running the app without a router also traded deep links away for a simpler shell, so lazy-loading had to carry the bundle-size work that route splitting usually handles.",
-    "learned": "Auditing the frontend the way a tester would — ~100 documented cases, 70 screenshots across 16 feature areas, and every button traced to its handler — surfaced a different class of bug than unit tests do: a dead status filter comparing against a value the API never returns, a password policy that only applied after five wizard steps, and a missing sign-out control. Writing the findings down with severities, including the ones still open, turned out to be more useful than quietly fixing a subset."
+    "challenges": "Keeping permissions honest across four roles meant enforcing them in three places — filtering the navigation, re-checking on every tab change, and.",
+    "learned": "Auditing the frontend the way a tester would — ~100 documented cases, 70 screenshots across 16 feature areas, and every button traced."
   },
   {
     "slug": "demitasse",
@@ -490,25 +442,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/coffee-house-erp",
     "demo": null,
-    "overview": "Démitasse is a comprehensive Odoo 18 custom module that manages the complete specialty coffee lifecycle — from green bean sourcing and origin tracking through roast profiling, batch processing, SCA cupping quality control, and retail packing, all the way to multi-branch shop operations with menu pricing, live order queues, customer loyalty tiers, and HR integration with coffee-specific roles, skills, and shift management. Two OWL dashboards provide real-time visibility into roastery operations (active batches, QC pipeline, FEFO freshness alerts) and shop chain performance (multi-branch metrics, loyalty stats, live order tracking).",
-    "problem": "Specialty coffee operations span roasting, quality control, packing, and retail — each with its own workflows, traceability requirements, and personnel. Off-the-shelf ERP modules treat these as disconnected concerns, losing the seed-to-cup traceability that specialty coffee demands and forcing operators to stitch together separate tools for roast tracking, cupping scores, inventory lots, and shop management.",
-    "architecture": "A single cohesive Odoo 18 module with Python models covering the full domain: coffee origins with farm metadata, roast profiles with charge/drop temperatures and development ratios, roast batches with a full lifecycle state machine (Draft → Roasting → Cooling → QC → Done), SCA cupping sheets scoring six sensory attributes with auto-classification, coffee packing with lot traceability, shop places with branch management, menu items with pricing and origin linking, orders with a full workflow and live Kanban queue, and customers with tiered loyalty (Bronze/Silver/Gold/VIP). HR integration adds coffee-specific roles, certifications, and shift scheduling. Two OWL JavaScript dashboard components render real-time operational data with SCSS styling. Role-based access control enforces four security groups: Owner, Roaster, Barista, and Cashier.",
+    "overview": "Démitasse is a comprehensive Odoo 18 custom module that manages the complete specialty coffee lifecycle — from green bean sourcing and origin tracking through roast profiling.",
+    "problem": "Specialty coffee operations span roasting, quality control, packing, and retail — each with its own workflows, traceability requirements, and personnel.",
+    "architecture": "A single cohesive Odoo 18 module with Python models covering the full domain: coffee origins with farm metadata, roast profiles with charge/drop temperatures and development ratios.",
     "features": [
-      "Coffee origin tracking with farm details, altitude, process method, variety, and tasting notes",
+      "Coffee origin tracking with farm details, altitude, process method, variety, and tasting…",
       "Roast profiles defining charge/drop temperatures, first-crack time, development ratio, and yield targets",
-      "Roast batch lifecycle tracking (Draft → Roasting → Cooling → QC → Done) with yield calculations",
-      "SCA cupping sheets scoring six sensory attributes on interactive sliders with auto Specialty classification (≥80)",
-      "Coffee packing from bulk roasted lots into retail/wholesale units with lot traceability",
-      "Multi-branch shop management with place format, capacity, amenities, and branch manager assignment",
-      "Menu items with categories, SKU codes, pricing, margin calculation, and coffee origin linking",
-      "Full order workflow (New → Preparing → Ready → Served) with service types and payment methods",
-      "Live order queue Kanban board for real-time barista tracking",
-      "Customer loyalty system with four tiers (Bronze/Silver/Gold/VIP), points tracking, and preferences",
-      "HR integration with coffee-specific roles, skill certifications, and shift management",
-      "Roastery dashboard with active batches, QC pipeline, green coffee ageing, and FEFO freshness alerts",
-      "Shop dashboard with multi-branch performance, loyalty metrics, and live order queue stats",
-      "Role-based access control with Owner, Roaster, Barista, and Cashier security groups",
-      "Arabic translations and seed-to-cup traceability reports"
+      "Roast batch lifecycle tracking (Draft → Roasting → Cooling → QC →…",
+      "SCA cupping sheets scoring six sensory attributes on interactive sliders with auto…"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/coffee-house-erp/main/screenshots/dashboards/13_shop_dashboard.jpg",
@@ -535,8 +476,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/coffee-house-erp/main/screenshots/hr/24_employee_coffee_tab.jpg",
       "https://raw.githubusercontent.com/Osamariyad2003/coffee-house-erp/main/screenshots/hr/15_coffee_skills.jpg"
     ],
-    "challenges": "Modeling the full specialty coffee lifecycle — from green bean origin metadata through roast batch state machines, SCA cupping quality gates, and retail packing with lot traceability — as a single cohesive Odoo module required careful domain modeling to keep roastery, shop, and HR concerns integrated without coupling their workflows. The OWL dashboard components needed to aggregate real-time data across branches while respecting role-based access boundaries.",
-    "learned": "Odoo's ORM and security framework make it possible to ship a complex, multi-domain business application with proper access control, state machines, and real-time dashboards as a single installable module — but only if the domain model is designed with clear boundaries between roastery, shop, and HR concerns from the start. Building the OWL dashboard components taught me how Odoo's frontend framework handles reactive data binding and RPC calls."
+    "challenges": "Modeling the full specialty coffee lifecycle — from green bean origin metadata through roast batch state machines, SCA cupping quality gates, and.",
+    "learned": "Odoo's ORM and security framework make it possible to ship a complex, multi-domain business application with proper access control, state machines, and."
   },
   {
     "slug": "medjust",
@@ -551,17 +492,14 @@
     ],
     "github": null,
     "demo": null,
-    "overview": "MedJust is a cross-platform Flutter app for medical students, bundling study tools and campus utilities — a Pomodoro timer, timestamped video notes, lecture browsing, a document viewer, news, a chat-based guide assistant, and even a university map — into one app.",
-    "problem": "Medical students juggle a scattered set of tools for study timing, lecture review, and campus logistics. MedJust consolidates the ones used daily into a single, purpose-built app instead of five unrelated ones.",
-    "architecture": "Built with clean architecture: feature modules each separate presentation and data layers, state is managed with the BLoC pattern (`flutter_bloc`), and dependency injection is centralized at `lib/core/di/di.dart`. Firebase backs data sync, with a custom local-storage layer and a custom app router.",
+    "overview": "MedJust is a cross-platform Flutter app for medical students, bundling study tools and campus utilities — a Pomodoro timer, timestamped video notes, lecture browsing, a document.",
+    "problem": "Medical students juggle a scattered set of tools for study timing, lecture review, and campus logistics.",
+    "architecture": "Built with clean architecture: feature modules each separate presentation and data layers, state is managed with the BLoC pattern (`flutter_bloc`), and dependency injection is centralized at.",
     "features": [
       "Pomodoro timer tied to task management for focused study sessions",
       "Timestamped notes synced to video lectures",
       "Organized lecture browsing and a built-in PDF/web document viewer",
-      "Medical news feed with article detail views",
-      "Guide-based chat assistant",
-      "Store/cart system and university campus map",
-      "Onboarding flow and personalized user profiles"
+      "Medical news feed with article detail views"
     ],
     "screenshots": [
       "/screenshots/medjust/pomodoro-timer.jpg",
@@ -573,8 +511,8 @@
       "/screenshots/medjust/medical-store.jpg",
       "/screenshots/medjust/quiz-results.jpg"
     ],
-    "challenges": "Keeping ten-plus distinct feature modules (timer, notes, store, map, news, chat...) consistent under one BLoC-based state model without them leaking into each other took a disciplined DI and module boundary from the start.",
-    "learned": "Clean architecture pays off fastest in apps with many loosely-related features — the up-front cost of strict layering and DI is what kept MedJust's ten-plus modules from turning into a tangled mess."
+    "challenges": "Keeping ten-plus distinct feature modules (timer, notes, store, map, news, chat...) consistent under one BLoC-based state model without them leaking into each.",
+    "learned": "Clean architecture pays off fastest in apps with many loosely-related features — the up-front cost of strict layering and DI is what."
   },
   {
     "slug": "spatial-3d-file-explorer",
@@ -590,24 +528,22 @@
     ],
     "github": "https://github.com/Osamariyad2003/Spatial-3D-File-Explorer",
     "demo": null,
-    "overview": "Spatial 3D File Explorer replaces VS Code's tree view with an orbit-able 3D force-directed graph of your workspace, so file structure becomes something you navigate spatially instead of scroll through linearly. Tree views are great for small projects and terrible for big ones — this makes repo structure visually apparent at a glance.",
-    "problem": "Large codebases turn the standard file tree into an exercise in scroll-and-search fatigue. There's no spatial memory to lean on, and structural relationships between folders get lost in a flat, indented list.",
-    "architecture": "A clean IPC boundary separates concerns: the VS Code extension host (Node.js, in `src/`) scans the filesystem, tracks state, and watches for changes, while a sandboxed webview (`webview/`, React + Three.js/R3F) owns rendering and interaction, communicating over `postMessage`. A FileSystemWatcher with ~150ms debounce keeps the graph in sync with real-time file changes.",
+    "overview": "Spatial 3D File Explorer replaces VS Code's tree view with an orbit-able 3D force-directed graph of your workspace, so file structure becomes something you navigate spatially.",
+    "problem": "Large codebases turn the standard file tree into an exercise in scroll-and-search fatigue.",
+    "architecture": "A clean IPC boundary separates concerns: the VS Code extension host (Node.js, in `src/`) scans the filesystem, tracks state, and watches for changes, while a sandboxed.",
     "features": [
       "Interactive 3D force-directed graph of the workspace — orbit, pan, zoom",
       "Color-coded nodes by type: code, assets, folders, executables, symlinks, broken links",
       "Real-time sync with the filesystem via a debounced watcher",
-      "Full-tree search with auto-expansion and dim/highlight of results",
-      "Multi-root workspace support with virtual hub aggregation",
-      "Theme-aware styling using VS Code's own CSS variables"
+      "Full-tree search with auto-expansion and dim/highlight of results"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/Spatial-3D-File-Explorer/main/screenshots/png_1.png",
       "https://raw.githubusercontent.com/Osamariyad2003/Spatial-3D-File-Explorer/main/screenshots/png_2.png",
       "https://raw.githubusercontent.com/Osamariyad2003/Spatial-3D-File-Explorer/main/screenshots/png_3.png"
     ],
-    "challenges": "Keeping the 3D scene responsive while a workspace mutates underneath it — file creates/deletes/renames arriving mid-render — required a strict host/webview IPC boundary and a debounce strategy that avoided both stale nodes and render thrashing.",
-    "learned": "Spatial encodings (position, clustering, color) can make structure legible in a way a linear tree fundamentally can't — and keeping rendering logic fully isolated from filesystem/VS Code API logic made the extension far easier to reason about and extend."
+    "challenges": "Keeping the 3D scene responsive while a workspace mutates underneath it — file creates/deletes/renames arriving mid-render — required a strict host/webview IPC.",
+    "learned": "Spatial encodings (position, clustering, color) can make structure legible in a way a linear tree fundamentally can't — and keeping rendering logic."
   },
   {
     "slug": "student-learning-workspace",
@@ -624,17 +560,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/SLW",
     "demo": null,
-    "overview": "SLW is an all-in-one academic productivity platform that applies Obsidian's linked-note model to real coursework — semesters, courses, notes, flashcards, assignments, exams, and a calendar, all in one interconnected workspace.",
-    "problem": "Students end up stitching together a notes app, a flashcard app, and a calendar separately, with no link between a lecture note and the exam it's preparing you for. Nothing ties coursework structure to the notes and study sessions built on top of it.",
-    "architecture": "A monorepo with a Next.js/React frontend and a Node.js/Express + Prisma/PostgreSQL backend. Notes support `[[wiki-links]]` with automatic backlink generation, rendered as an interactive graph via React Flow. Flashcards run on a self-contained, FSRS-inspired spaced-repetition scheduler with no external dependencies. Auth is session-based with HTTP-only cookies and Argon2 password hashing.",
+    "overview": "SLW is an all-in-one academic productivity platform that applies Obsidian's linked-note model to real coursework — semesters, courses, notes, flashcards, assignments, exams, and a calendar, all.",
+    "problem": "Students end up stitching together a notes app, a flashcard app, and a calendar separately, with no link between a lecture note.",
+    "architecture": "A monorepo with a Next.js/React frontend and a Node.js/Express + Prisma/PostgreSQL backend.",
     "features": [
       "Hierarchical organization: semesters → courses → modules",
       "Linked notes with `[[internal links]]` and automatic backlinks",
       "Interactive knowledge graph of note connections, with search/filtering",
-      "Spaced-repetition flashcards (FSRS-inspired, self-contained)",
-      "Study session tracking with weekly/daily statistics",
-      "Assignment and exam tracking with due dates and prep checklists",
-      "Integrated calendar and a Ctrl/Cmd+K command palette"
+      "Spaced-repetition flashcards (FSRS-inspired, self-contained)"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/SLW/main/screenshots/01-login.png",
@@ -648,8 +581,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/SLW/main/screenshots/09-calendar.png",
       "https://raw.githubusercontent.com/Osamariyad2003/SLW/main/screenshots/10-command-palette.png"
     ],
-    "challenges": "Implementing a spaced-repetition scheduler without leaning on an existing library meant getting the FSRS-style scheduling math right myself, and the backlink/graph system needed careful indexing to stay fast as note counts grew.",
-    "learned": "Modeling a real academic workflow (semester → course → module → note) up front made every later feature — flashcards, graph, calendar — snap into a structure that already made sense, instead of being bolted on."
+    "challenges": "Implementing a spaced-repetition scheduler without leaning on an existing library meant getting the FSRS-style scheduling math right myself, and the backlink/graph system.",
+    "learned": "Modeling a real academic workflow (semester → course → module → note) up front made every later feature — flashcards, graph, calendar."
   },
   {
     "slug": "prime-cinema",
@@ -666,16 +599,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/prime_cinema",
     "demo": null,
-    "overview": "Prime Cinema is a full-stack cinema booking platform: a minimalist black/white/red React frontend for browsing movies and booking seats, backed by a Node.js/Express API (prime_cinema_backend) that also powers an admin panel for managing cinemas, screens, and showtimes.",
-    "problem": "Cinema booking needs to handle a fairly deep data hierarchy — cinemas contain screens, screens have seats and showtimes — while staying fast and simple for the customer picking a seat, and still giving admins real control over the catalog and schedule.",
-    "architecture": "The React 19 + Vite frontend (Montserrat type, #050505/#E50914/#FFFFFF palette) talks to a separate Express API on a different port, which organizes data hierarchically — cinemas → screens → seats/showtimes — through models, services, and routes, with SQLite for local dev and MySQL support via environment config. The backend also serves a server-rendered admin panel for managing the whole catalog, and the DB schema auto-syncs safely (`alter: true`) as it evolves.",
+    "overview": "Prime Cinema is a full-stack cinema booking platform: a minimalist black/white/red React frontend for browsing movies and booking seats, backed by a Node.js/Express API (prime_cinema_backend) that.",
+    "problem": "Cinema booking needs to handle a fairly deep data hierarchy — cinemas contain screens, screens have seats and showtimes — while staying.",
+    "architecture": "The React 19 + Vite frontend (Montserrat type, #050505/#E50914/#FFFFFF palette) talks to a separate Express API on a different port, which organizes data hierarchically — cinemas.",
     "features": [
       "Movie browsing with detailed info and showtime listings",
       "Interactive seat selection with a visual seat map",
       "Quick booking flow with instant confirmation",
-      "Cinema location finder and a premium loyalty card system",
-      "Admin panel: manage cinemas, screens (IMAX/VIP/Standard), movies, and showtimes",
-      "Fully responsive customer UI, dark Netflix-style theme"
+      "Cinema location finder and a premium loyalty card system"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/prime_cinema/main/docs/screenshots/home.jpg",
@@ -696,8 +627,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/prime_cinema/main/docs/screenshots/register.jpg",
       "https://raw.githubusercontent.com/Osamariyad2003/prime_cinema/main/docs/screenshots/404.jpg"
     ],
-    "challenges": "Modeling the cinema → screen → seat → showtime hierarchy so that seat maps stayed accurate across many concurrent showtimes, while keeping the schema flexible enough to auto-migrate (`alter: true`) as new screen types and features were added.",
-    "learned": "Splitting the booking frontend and the admin/API backend into separate deployable pieces early made it much easier to iterate on the customer UI without ever risking the data model the admin panel depends on."
+    "challenges": "Modeling the cinema → screen → seat → showtime hierarchy so that seat maps stayed accurate across many concurrent showtimes, while keeping.",
+    "learned": "Splitting the booking frontend and the admin/API backend into separate deployable pieces early made it much easier to iterate on the customer."
   },
   {
     "slug": "ulmo-ecommerce",
@@ -712,16 +643,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/ulmo_ecmmerce",
     "demo": null,
-    "overview": "Ulmo is a complete Flutter e-commerce app built from a Figma design, running on Android, iOS, web, Windows, macOS, and Linux from a single codebase, with a Firebase backend and a web-based admin panel for product management.",
-    "problem": "Standing up a real storefront usually means separate mobile and web codebases plus a bespoke admin tool. Ulmo proves out one Flutter codebase serving customers on six platforms while a lightweight admin panel manages the catalog.",
-    "architecture": "A modular Flutter app with platform-specific directories (android/ios/web/windows/macos/linux) around a shared `lib/` core. Firebase Authentication handles login/registration/password reset, Firestore stores product and order data, and Firebase Storage serves product images — a fully cloud-backed data layer shared between the customer app and the admin panel.",
+    "overview": "Ulmo is a complete Flutter e-commerce app built from a Figma design, running on Android, iOS, web, Windows, macOS, and Linux from a single codebase, with.",
+    "problem": "Standing up a real storefront usually means separate mobile and web codebases plus a bespoke admin tool.",
+    "architecture": "A modular Flutter app with platform-specific directories (android/ios/web/windows/macos/linux) around a shared `lib/` core.",
     "features": [
       "Product grid and detail views with images, descriptions, and pricing",
       "Shopping cart with quantity management",
       "Firebase auth: login, registration, password reset",
-      "Order tracking and purchase history",
-      "Category filtering with horizontal scroll",
-      "Web-based admin panel for product management"
+      "Order tracking and purchase history"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/ulmo_ecmmerce/main/screenshots/main_page.png",
@@ -734,8 +663,8 @@
       "https://raw.githubusercontent.com/Osamariyad2003/ulmo_ecmmerce/main/screenshots/payment_method.png",
       "https://raw.githubusercontent.com/Osamariyad2003/ulmo_ecmmerce/main/screenshots/address.png"
     ],
-    "challenges": "Getting one Flutter codebase to behave correctly across six target platforms (especially reconciling mobile-first UI patterns with a usable web/desktop experience) took more platform-conditional handling than a mobile-only app would have needed.",
-    "learned": "Firestore's document model maps naturally onto a product catalog, but designing the schema to serve both the customer app and a separate admin panel cleanly meant thinking about access patterns from both sides up front."
+    "challenges": "Getting one Flutter codebase to behave correctly across six target platforms (especially reconciling mobile-first UI patterns with a usable web/desktop experience) took.",
+    "learned": "Firestore's document model maps naturally onto a product catalog, but designing the schema to serve both the customer app and a separate."
   },
   {
     "slug": "meal-recommendation-ai",
@@ -752,16 +681,14 @@
     ],
     "github": "https://github.com/Osamariyad2003/meal_recommendation_ai",
     "demo": null,
-    "overview": "Meal Recommendation AI is a Flutter app that suggests personalized meals based on a user's preferences and dietary needs, using Gemini AI to analyze inputs and generate recommendations, with offline support and secure local storage.",
-    "problem": "Generic meal-planning apps offer static filters, not real personalization — they don't reason about a user's stated preferences and dietary constraints together to suggest something new.",
-    "architecture": "Built on Clean Architecture with Cubit/Bloc for state management. Firebase handles authentication and real-time data sync; Hive provides offline local storage, with secure shared preferences for sensitive data. Gemini AI is called to analyze user preferences and produce meal recommendations, pulled together with dynamic meal data from an external API.",
+    "overview": "Meal Recommendation AI is a Flutter app that suggests personalized meals based on a user's preferences and dietary needs, using Gemini AI to analyze inputs and.",
+    "problem": "Generic meal-planning apps offer static filters, not real personalization — they don't reason about a user's stated preferences and dietary constraints together.",
+    "architecture": "Built on Clean Architecture with Cubit/Bloc for state management.",
     "features": [
       "AI-generated personalized meal recommendations via Gemini",
       "Dietary customization and preference-based filtering",
       "Save favorite meals for later",
-      "Offline functionality via Hive local storage",
-      "Secure authentication with encrypted local preference storage",
-      "Multi-platform: Android, iOS, web, Windows, macOS, Linux"
+      "Offline functionality via Hive local storage"
     ],
     "screenshots": [
       "https://raw.githubusercontent.com/Osamariyad2003/meal_recommendation_ai/master/screenshots/home.png",
@@ -780,7 +707,7 @@
       "https://raw.githubusercontent.com/Osamariyad2003/meal_recommendation_ai/master/screenshots/confirm.png",
       "https://raw.githubusercontent.com/Osamariyad2003/meal_recommendation_ai/master/screenshots/splach.png"
     ],
-    "challenges": "Structuring prompts and response parsing so Gemini's meal suggestions stayed reliably structured (not free-text) enough to render in a real UI, while still working offline via cached/Hive-stored results when there's no connection.",
-    "learned": "Clean Architecture's separation of concerns made it straightforward to swap in an LLM (Gemini) as just another data source behind the same recommendation interface, without the AI integration leaking into the UI layer."
+    "challenges": "Structuring prompts and response parsing so Gemini's meal suggestions stayed reliably structured (not free-text) enough to render in a real UI, while.",
+    "learned": "Clean Architecture's separation of concerns made it straightforward to swap in an LLM (Gemini) as just another data source behind the same."
   }
 ]

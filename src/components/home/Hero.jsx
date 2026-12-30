@@ -34,10 +34,8 @@ function Hero() {
         <span className="hero__caret" aria-hidden="true" />
       </h1>
       <p className="hero__sub">
-        I&apos;m a Computer Engineering graduate from Jordan University of Science and Technology,
-        most recently an Odoo development intern at Leading Point Software. I like working close
-        to the seams — where an LLM meets a real system, where a script becomes a tool someone
-        else can rely on.
+        Computer Engineering graduate from JUST, former Odoo intern at Leading Point Software.
+        I build reliable full-stack systems, AI/RAG pipelines, and developer tools.
       </p>
       <div className="hero__actions">
         <Link className="hero__cta hero__cta--primary" to="/projects">

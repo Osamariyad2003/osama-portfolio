@@ -1,5 +1,6 @@
 .project-card {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -13,6 +14,48 @@
     border-color 0.25s ease,
     box-shadow 0.35s var(--ease),
     opacity 0.32s var(--ease);
+}
+
+/* Animated top accent line that draws across on hover */
+.project-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), #6b84ff);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s var(--ease-out);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.project-card:hover::before,
+.project-card:focus-within::before {
+  transform: scaleX(1);
+}
+
+/* Subtle diagonal sheen sweeping across the card on hover */
+.project-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.045) 48%,
+    transparent 68%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.65s var(--ease-out);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.project-card:hover::after {
+  transform: translateX(110%);
 }
 
 /* Staggered card entrance (animation so hover transitions stay instant) */
@@ -87,11 +130,14 @@
 
 .project-card__folder {
   color: var(--accent);
-  transition: transform 0.3s var(--ease);
+  transition:
+    transform 0.32s var(--ease-out),
+    filter 0.32s ease;
 }
 
 .project-card:hover .project-card__folder {
-  transform: translateY(-2px) scale(1.04);
+  transform: translateY(-3px) scale(1.08);
+  filter: drop-shadow(0 0 8px rgba(43, 76, 240, 0.65));
 }
 
 .project-card__links {
@@ -156,4 +202,33 @@
   padding-top: 0;
   font-size: 12px;
   color: var(--mute);
+}
+
+.project-card__stack li {
+  transition: color 0.22s ease;
+}
+
+@media (max-width: 640px) {
+  .project-card {
+    padding: 22px 20px;
+  }
+
+  .project-card__top {
+    margin-bottom: 18px;
+  }
+
+  .project-card__title {
+    font-size: 18px;
+  }
+
+  .project-card__description {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .project-card__stack {
+    margin-top: 16px;
+    gap: 4px 12px;
+    font-size: 11px;
+  }
 }

@@ -128,7 +128,7 @@ export default function SpaceCanvas() {
           const dist = Math.hypot(a.px - b.px, a.py - b.py);
           const threshold = Math.min(width, height) * 0.32;
           if (dist < threshold) {
-            const strength = (1 - dist / threshold) * 0.14;
+            const strength = (1 - dist / threshold) * 0.28;
             ctx.strokeStyle = `rgba(43, 76, 240, ${strength.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(a.px, a.py);
@@ -140,13 +140,13 @@ export default function SpaceCanvas() {
 
       ctx.font = '10px "JetBrains Mono", monospace';
       for (const p of projected) {
-        ctx.fillStyle = `rgba(43, 76, 240, ${(p.alpha * 1.15).toFixed(3)})`;
+        ctx.fillStyle = `rgba(43, 76, 240, ${Math.min(0.95, p.alpha * 2.2).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(p.px, p.py, 1.8, 0, Math.PI * 2);
+        ctx.arc(p.px, p.py, 2.3, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = `rgba(237, 235, 230, ${(p.alpha * 0.62).toFixed(3)})`;
-        ctx.fillText(p.label, p.px + 6, p.py + 3);
+        ctx.fillStyle = `rgba(237, 235, 230, ${Math.min(0.65, p.alpha * 1.4).toFixed(3)})`;
+        ctx.fillText(p.label, p.px + 7, p.py + 3);
       }
 
       rafId = window.requestAnimationFrame(render);

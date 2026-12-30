@@ -11,9 +11,8 @@ function AboutPreview() {
       </p>
 
       <p className="about-preview__body">
-        Computer Engineering graduate from Jordan University of Science and Technology, most
-        recently an Odoo development intern at Leading Point Software — building agentic systems
-        and full-stack tools on the side.
+        CS/CE graduate from JUST, recently an Odoo intern at Leading Point Software — shipping
+        production software and AI tools.
       </p>
 
       <Link className="about-preview__more" to="/about">

@@ -338,6 +338,43 @@
 }
 
 @media (max-width: 640px) {
+  .project-detail__back {
+    margin-bottom: 24px;
+  }
+
+  .project-detail__name {
+    font-size: clamp(26px, 7.5vw, 34px);
+    line-height: 1.15;
+  }
+
+  .project-detail__tagline {
+    font-size: 15px;
+    margin-top: 12px;
+  }
+
+  .project-detail__links {
+    margin-top: 22px;
+    gap: 12px 18px;
+  }
+
+  .project-detail__sections {
+    margin-top: 40px;
+  }
+
+  .project-detail__section {
+    padding: 28px 0;
+  }
+
+  .project-detail__section dd {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .project-detail__tags li {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+
   .project-detail__lightbox {
     padding: 16px;
   }
